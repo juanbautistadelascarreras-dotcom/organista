@@ -271,6 +271,13 @@ textarea{font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
         <select id="fbook"><option value="">Todos los libros</option></select>
         <p class="hint" id="qstat" style="margin:12px 0 0"></p>
       </div>
+      <div class="panel" id="offBox" hidden style="margin-top:14px">
+        <label class="f" style="margin-top:0">En este dispositivo</label>
+        <p class="hint" id="offCore" style="margin-bottom:10px">Sin conexión ya tenés el salterio, el misal, las traducciones y las mil piezas más cantadas. Todo lo que abras también queda guardado.</p>
+        <p class="hint" id="offLib" style="margin-bottom:10px"></p>
+        <div class="row" style="flex-wrap:wrap;gap:8px"><button class="ghost" id="offAll">Guardar toda la biblioteca (12 MB)</button><button class="ghost" id="instBtn" hidden>Instalar como app</button></div>
+        <div id="offBar" hidden style="height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden"><div style="height:100%;width:0;background:var(--gold);transition:width .2s"></div></div>
+      </div>
       <div>
         <div id="mine"></div>
         <div class="res" id="res"></div>
@@ -1171,6 +1178,7 @@ function getIndex(onP) {
   });
 }
 function getShard(i) { return once('g' + i, async () => (DATA.shards[i] = await fetchJSON(`data/g${i}.json`))); }
+const getCore = () => once('core', async () => (DATA.core = await fetchJSON('data/core.json')));
 const getPropers = () => once('propers', async () => (DATA.propers = await fetchJSON('data/propers.json')));
 const getPsalms = () => once('psalms', async () => (DATA.psalms = await fetchJSON('data/psalms.json')));
 function srcLabel(m, bookId) {
@@ -1185,8 +1193,9 @@ async function loadById(id, hint = {}) {
   try {
     const [idx] = await Promise.all([getIndex().catch(() => null)]);
     const nsh = idx ? idx.nsh : 24;
-    const sh = await getShard(id % nsh);
-    const g = sh[id];
+    let g = null;
+    try { g = (await getCore())[id]; } catch (e) {}
+    if (!g) g = (await getShard(id % nsh))[id];
     if (!g) throw new Error('sin gabc');
     const m = idx && idx.byId.get(id);
     loadPiece(g, {
@@ -1198,7 +1207,9 @@ async function loadById(id, hint = {}) {
       sub: hint.sub || '',
     });
   } catch (e) {
-    $('score').innerHTML = '<p class="empty">No pude traer esa pieza. Revisá la conexión y probá de nuevo.</p>';
+    $('score').innerHTML = navigator.onLine === false
+      ? '<p class="empty">Esa pieza todavía no está guardada en este dispositivo. Con conexión se abre y queda guardada; también podés guardar la biblioteca entera desde Biblioteca.</p>'
+      : '<p class="empty">No pude traer esa pieza. Revisá la conexión y probá de nuevo.</p>';
   }
 }
 
@@ -2389,7 +2400,43 @@ function setup() {
   go(location.hash.slice(1) || 'pieza');
 }
 setup();
-if (/debug/.test(location.search)) window.__org = { organ, snd, S, player, STOPS };
+if (/debug/.test(location.search)) window.__org = { organ, snd, S, player, STOPS, loadById };
+
+/* ============ sin conexión e instalación (solo en la versión web) ============ */
+(function offline() {
+  if (!('serviceWorker' in navigator) || !window.caches) return;
+  let deferred = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; const b = $('instBtn'); if (b) b.hidden = false; });
+  addEventListener('appinstalled', () => { const b = $('instBtn'); if (b) b.hidden = true; });
+  navigator.serviceWorker.getRegistration().then(async reg => {
+    if (!reg) return;
+    $('offBox').hidden = false;
+    const NSH = 24;
+    const have = async () => { let n = 0; for (let i = 0; i < NSH; i++) if (await caches.match(`data/g${i}.json`)) n++; return n; };
+    const show = async () => {
+      const n = await have();
+      $('offLib').textContent = n === NSH ? 'Toda la biblioteca (unas 20.000 piezas) está guardada en este dispositivo.' : n ? `De la biblioteca completa hay ${n} de ${NSH} partes guardadas.` : '';
+      $('offAll').hidden = n === NSH;
+    };
+    show();
+    $('offAll').onclick = async () => {
+      const btn = $('offAll'), bar = $('offBar'), fill = bar.firstElementChild;
+      btn.disabled = true; bar.hidden = false;
+      try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+      let ok = 0, fail = 0;
+      for (let i = 0; i < NSH; i++) {
+        const u = `data/g${i}.json`;
+        if (!(await caches.match(u))) { try { const r = await fetch(u); if (r.ok) await r.arrayBuffer(); else fail++; } catch (e) { fail++; } }
+        ok++; fill.style.width = (ok / NSH * 100) + '%';
+        btn.textContent = `Guardando… ${Math.round(ok / NSH * 100)} %`;
+      }
+      await new Promise(r => setTimeout(r, 400));
+      btn.disabled = false; btn.textContent = 'Guardar toda la biblioteca (12 MB)'; bar.hidden = true;
+      if (fail) $('offLib').textContent = `Faltaron ${fail} partes; probá de nuevo con buena conexión.`; else show();
+    };
+  }).catch(() => {});
+  $('instBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; $('instBtn').hidden = true; };
+})();
 }
 
 </script>
