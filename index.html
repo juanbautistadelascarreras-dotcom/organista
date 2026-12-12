@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#382114">
+<meta name="description" content="Organista virtual para acompañar con órgano el canto gregoriano y la Liturgia de las Horas.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organista de bolsillo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131010);--ink:light-dark(#1c1613,#f1ebe3);--mute:light-dark(#6c625b,#a99f97);--red:light-dark(#a3141b,#ff6d60);--gold:light-dark(#9c7629,#d6b26a);--soft:light-dark(#f5f2ee,#1e1a18);--line:light-dark(#e5dfd8,#342d29);--on:light-dark(#cf1c22,#ff8b7e);--wood:#382114;--ivory:#f3ecdd;--brass:#b8913f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;font-weight:700;line-height:1.08;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+a{color:var(--red)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.sc{font-family:"Alegreya SC",Alegreya,serif;font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:3px solid var(--red);box-shadow:0 2px 0 var(--bg),0 3px 0 var(--gold)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 24px;padding-top:14px}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:12px}
+.brand svg{flex:none}
+.brand h1{font:600 clamp(22px,3vw,30px)/1.05 Cinzel,Alegreya,serif}
+.brand p{margin:2px 0 0;font:italic 16px/1.2 Alegreya,serif;color:var(--mute)}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav a{color:var(--ink);text-decoration:none;padding:10px 12px;min-height:44px;display:flex;align-items:center;white-space:nowrap;font-weight:500;border-bottom:3px solid transparent;margin-bottom:-3px}
+nav a[aria-current=page]{color:var(--red);border-bottom-color:var(--red)}
+@media(max-width:600px){.brand p{display:none}.top .wrap{padding-top:10px}.brand{padding-bottom:6px}nav{margin-left:0;width:100%;gap:0}nav a{padding:8px 7px;font-size:15px}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+        <path d="M3 44h40" stroke="var(--gold)" stroke-width="2"/>
+        <g fill="var(--gold)"><rect x="5" y="18" width="5" height="24" rx="2.5"/><rect x="12" y="11" width="5" height="31" rx="2.5"/><rect x="20.5" y="3" width="5" height="39" rx="2.5"/><rect x="29" y="11" width="5" height="31" rx="2.5"/><rect x="36" y="18" width="5" height="24" rx="2.5"/></g>
+        <g fill="var(--red)"><path d="M5.6 32h3.8l-1.9 2.2z"/><path d="M12.6 28h3.8l-1.9 2.2z"/><path d="M21.1 24h3.8l-1.9 2.2z"/><path d="M29.6 28h3.8l-1.9 2.2z"/><path d="M36.6 32h3.8l-1.9 2.2z"/></g>
+      </svg>
+      <div><h1>Organista de bolsillo</h1><p>para el canto gregoriano y la Liturgia de las Horas</p></div>
+    </div>
+    <nav aria-label="Secciones">
+      <a href="#pieza" data-v="pieza">Partitura</a>
+      <a href="#misal" data-v="misal">Misal</a>
+      <a href="#salmodia" data-v="salmodia">Salmodia</a>
+      <a href="#biblioteca" data-v="biblioteca">Biblioteca</a>
+      <a href="#escribir" data-v="escribir">Escribir</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;padding:24px 0 8px}
+.eyebrow{color:var(--red);font-size:17px;margin:0 0 4px}
+.ph h2{font-size:clamp(30px,5vw,46px)}
+.star{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 16px;min-height:44px;display:flex;gap:8px;align-items:center}
+.star[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.hint{color:var(--mute);font-size:15px;margin:0 0 12px}
+.desk{border-top:1px solid var(--line);padding-top:10px}
+.score{display:flex;flex-wrap:wrap;align-items:flex-start;row-gap:8px;padding:4px 0 18px}
+.sy{display:inline-flex;flex-direction:column;align-items:flex-start;cursor:pointer}
+.sy .ch{height:18px;font:500 13px/18px "Alegreya Sans",sans-serif;color:var(--red);white-space:nowrap;padding-left:2px}
+body:not(.showch) .sy .ch{visibility:hidden}
+.sy .st{align-self:stretch;height:84px;background:linear-gradient(var(--red),var(--red)) 0 27.5px/100% 1px no-repeat,linear-gradient(var(--red),var(--red)) 0 38.5px/100% 1px no-repeat,linear-gradient(var(--red),var(--red)) 0 49.5px/100% 1px no-repeat,linear-gradient(var(--red),var(--red)) 0 60.5px/100% 1px no-repeat}
+.sy svg{display:block;overflow:visible}
+.sy .tx{font:18px/1.2 Alegreya,Georgia,serif;padding:2px 3px 0 2px;white-space:pre;min-height:24px}
+.sy{position:relative}
+body.showgl #score .sy{padding-bottom:19px}
+.gl{position:absolute;left:2px;bottom:1px;font:italic 14px/17px Alegreya,Georgia,serif;color:var(--mute);white-space:nowrap;pointer-events:none}
+.sy.w .gl{left:11px}
+.gl.ap{opacity:.7}
+body:not(.showgl) .gl{display:none}
+ruby{ruby-position:under}
+rt{font:italic 14px/1.1 Alegreya,Georgia,serif;color:var(--mute);ruby-align:center}
+.verse p.glossed{line-height:2.2}
+.sy.w .tx{padding-left:9px}
+.sy.first .tx::first-letter{color:var(--red);font-weight:700;font-size:1.25em}
+.sy.cur .tx{color:var(--on);font-weight:700}
+.n{fill:var(--ink)}.n.on{fill:var(--on)}
+.stk{stroke:var(--ink);fill:none}
+.bar{stroke:var(--ink);stroke-width:1.4}
+.empty{padding:40px 0;color:var(--mute)}
+.loading{padding:30px 0;color:var(--mute)}
+.wait{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:112px;background:var(--red);color:#fff;padding:10px 20px;border-radius:99px;font-weight:700;z-index:30;border:0;min-height:48px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.wait.on{display:block}
+</style>
+<main class="wrap">
+<section class="view" id="v-pieza">
+  <div class="ph">
+    <div><p class="eyebrow sc" id="peyebrow"></p><h2 id="ptitle">Salve Regina</h2></div>
+    <div class="row"><button class="star" id="glossBtn" aria-pressed="true" title="Traducción castellana bajo cada palabra latina"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M8.5 4v2M6 6c0 4 3 7 7 8M11 6c-1 4-4 7-7 8M14 20l4-9 4 9M15.5 17h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Traducción</span></button>
+    <button class="star" id="starBtn" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Guardar</span></button></div>
+  </div>
+  <p class="hint" id="phint">Tocá ▶ y cantá. Tocando una sílaba, el órgano arranca desde ahí.</p>
+  <div class="desk"><div class="score" id="score" aria-label="Partitura"></div></div>
+</section>
+
+<style>
+.misal{padding:22px 0}
+.hoy{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px 14px 14px 6px;padding:18px 20px;margin-bottom:22px;background:var(--soft)}
+.hoy h2{font-size:clamp(26px,4vw,36px);margin:2px 0 6px}
+.hoy .meta{color:var(--mute);margin:0 0 12px}
+.items{display:flex;flex-wrap:wrap;gap:8px}
+.item{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 14px;min-height:48px;text-align:left;display:flex;flex-direction:column;justify-content:center}
+.item small{color:var(--red);font:500 13px/1.1 "Alegreya SC",serif}
+.item b{font:500 17px/1.2 Alegreya,serif}
+.item:hover{border-color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h3{font-size:24px;margin:6px 0 10px}
+details.day{border-bottom:1px solid var(--line)}
+details.day summary{cursor:pointer;padding:10px 2px;min-height:44px;font:500 18px/1.3 Alegreya,serif;list-style-position:outside}
+details.day[open] summary{color:var(--red)}
+details.day .items{padding:0 0 14px}
+.season{font:500 15px "Alegreya SC",serif;color:var(--gold);margin:18px 0 2px}
+.cyc{display:inline-flex;gap:4px;margin-left:6px}
+</style>
+<section class="view" id="v-misal">
+  <div class="misal">
+    <div class="hoy" id="hoy"><p class="loading">Preparando el calendario…</p></div>
+    <div class="cols">
+      <div><h3>Propio del tiempo</h3><div id="days"></div></div>
+      <div><h3>Kyriale</h3><div id="masses"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ps-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;padding:22px 0}
+@media(max-width:820px){.ps-grid{grid-template-columns:minmax(0,1fr)}.ps-grid>div:last-child{order:-1}}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h3{font-size:22px;margin-bottom:6px}
+label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+select,input[type=text],input[type=search],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+textarea{font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tg{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:16px}
+.tg input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.verse{border-radius:16px;border:1px solid var(--line);padding:22px;min-height:220px;display:flex;flex-direction:column;gap:12px;cursor:pointer;user-select:none}
+.verse .vn{font-size:15px;color:var(--mute)}
+.verse p{margin:0;font:clamp(22px,3vw,30px)/1.3 Alegreya,Georgia,serif;color:var(--mute);transition:color .2s}
+.verse p.on{color:var(--ink)}
+.verse p .mk{color:var(--red);font-weight:700}
+.big{background:var(--red);color:#fff;border:0;border-radius:14px;padding:14px 22px;font-size:20px;font-weight:700;min-height:60px;width:100%}
+.ghost{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px}
+.steps{display:flex;gap:4px;margin-top:4px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--red)}
+.ps-status{font-size:15px;color:var(--mute);min-height:22px}
+.seg2{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.seg2 button{flex:1 1 auto;border:0;background:transparent;padding:9px 10px;min-height:44px;font-size:15px;border-right:1px solid var(--line)}
+.seg2 button:last-child{border-right:0}
+.seg2 button[aria-pressed=true]{background:var(--red);color:#fff}
+.row3{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1.4fr);gap:8px}
+.order{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-direction:column;gap:4px}
+.order li{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 8px 6px 12px;font:16px/1.25 Alegreya,serif;cursor:pointer}
+.order li.on{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.order li small{display:block;color:var(--mute);font:13px "Alegreya Sans",sans-serif}
+.order select{min-height:38px;padding:4px 6px;font-size:14px}
+.verse .ant{font:italic 18px/1.35 Alegreya,serif;color:var(--red);margin:0}
+</style>
+<section class="view" id="v-salmodia">
+  <div class="ps-grid">
+    <div class="panel">
+      <div class="seg2" id="psMode"><button data-v="lh">Liturgia de las Horas</button><button data-v="free">Salmo suelto</button></div>
+      <div id="lhBox">
+        <p class="eyebrow sc" id="lhToday" style="margin:14px 0 2px"></p>
+        <div class="row3">
+          <div><label class="f" for="lhWeek">Semana</label><select id="lhWeek"><option>I</option><option>II</option><option>III</option><option>IV</option></select></div>
+          <div><label class="f" for="lhDay">Día</label><select id="lhDay"></select></div>
+          <div><label class="f" for="lhHour">Hora</label><select id="lhHour"></select></div>
+        </div>
+        <label class="f">El texto</label>
+        <div class="seg2" id="lhSrc"><button data-v="book">De mi breviario</button><button data-v="paste">Pegar la Hora</button><button data-v="lat">Latín</button></div>
+        <p class="hint" id="lhSrcHelp" style="margin:6px 0 0"></p>
+        <div id="pasteWrap" style="display:none">
+          <textarea id="lhPaste" rows="7" placeholder="Pegá acá la Hora completa, copiada de tu breviario digital: antífonas, títulos de los salmos y versos con sus asteriscos."></textarea>
+          <p class="hint" id="pasteStat" style="margin:6px 0 0"></p>
+        </div>
+        <label class="f">Orden de la Hora y tono de cada salmo</label>
+        <ol class="order" id="lhOrder"></ol>
+      </div>
+      <div id="freeBox" style="display:none">
+        <label class="f" for="tone">Tono salmódico</label>
+        <select id="tone"></select>
+        <label class="f" for="term">Terminación</label>
+        <select id="term"></select>
+        <p class="hint" id="termhint" style="margin:6px 0 0"></p>
+        <label class="f" for="ptext">Texto (salterio latino de la Vulgata)</label>
+        <select id="ptext"><option value="p116">Cargando el salterio…</option><option value="custom">Mi texto (pegar)</option></select>
+        <div id="customwrap" style="display:none">
+          <label class="f" for="custom">Un verso por línea; la mitad con * y la flexa con †</label>
+          <textarea id="custom" rows="7" placeholder="Proclama mi alma la grandeza del Señor, * se alegra mi espíritu en Dios, mi salvador."></textarea>
+        </div>
+        <div style="margin-top:10px" class="row"><button class="ghost" id="antBtn">Tocar la antífona</button></div>
+        <p class="hint" id="anthint" style="margin:8px 0 0"></p>
+      </div>
+      <label class="tg" style="margin-top:8px"><input type="checkbox" id="gloria" checked> Gloria al Padre al final de cada salmo</label>
+      <label class="tg"><input type="checkbox" id="gloriaLat"> Gloria en latín</label>
+      <label class="tg"><input type="checkbox" id="twoTap" checked> Dos toques por verso (asterisco y final)</label>
+      <label class="tg"><input type="checkbox" id="inton"> Entonación en cada verso</label>
+      <label class="tg"><input type="checkbox" id="solemn"> Mediante solemne</label>
+      <label class="tg"><input type="checkbox" id="auto"> Avance automático (con texto, aproximado)</label>
+    </div>
+    <div>
+      <div class="verse" id="verse" tabindex="0" aria-live="polite">
+        <div class="vn" id="vn">Elegí la Hora y tocá Empezar.</div>
+        <p class="ant" id="vant"></p>
+        <p id="vflex"></p><p id="va"></p><p id="vb"></p>
+        <div class="steps" id="steps"></div>
+      </div>
+      <div style="margin-top:14px" class="row"><button class="big" id="advance" style="flex:1">Empezar</button></div>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost" id="psBack">← Verso</button>
+        <button class="ghost" id="psFlex">Flexa †</button>
+        <button class="ghost" id="psGloria">Gloria</button>
+        <button class="ghost" id="psNext">Salmo siguiente →</button>
+        <button class="ghost" id="psStop" style="margin-left:auto">Terminar</button>
+      </div>
+      <p class="ps-status" id="psStatus" style="margin-top:8px"></p>
+      <p class="hint" style="margin-top:10px">Con dos toques por verso: uno al llegar al asterisco, para la cadencia de la mediante, y otro al final del verso, para la cadencia final. Mientras recitás, el órgano sostiene la cuerda de recitación. También sirve la barra espaciadora.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.lib{padding:22px 0}
+.lib h3{font-size:22px;margin:22px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.card{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:56px;width:100%}
+.card b{font:500 18px/1.15 Alegreya,Georgia,serif;display:block}
+.card span{font-size:14px;color:var(--mute)}
+.card em{font:500 14px "Alegreya SC",serif;font-style:normal;color:var(--red);white-space:nowrap}
+.card:hover{border-color:var(--red)}
+.libgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;margin-top:8px}
+@media(max-width:820px){.libgrid{grid-template-columns:minmax(0,1fr)}}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.filters button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;min-height:38px;font-size:15px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.res{display:flex;flex-direction:column;gap:6px}
+.more{margin-top:10px}
+</style>
+<section class="view" id="v-biblioteca">
+  <div class="lib">
+    <h2 style="font-size:clamp(28px,4vw,40px)">Biblioteca</h2>
+    <p class="hint" id="libcount">Unas 20.000 transcripciones de GregoBase, en dominio público: el Graduale, el Liber Usualis, los antifonarios, el Liber Hymnarius y más.</p>
+    <div class="libgrid">
+      <div class="panel">
+        <label class="f" for="q" style="margin-top:0">Buscar</label>
+        <input type="search" id="q" placeholder="Ave maris stella, Asperges, Pange lingua…">
+        <label class="f">Género</label>
+        <div class="filters" id="filters"></div>
+        <label class="f" for="fmode">Modo</label>
+        <select id="fmode"><option value="">Todos</option></select>
+        <label class="f" for="fbook">Libro</label>
+        <select id="fbook"><option value="">Todos los libros</option></select>
+        <p class="hint" id="qstat" style="margin:12px 0 0"></p>
+      </div>
+      <div>
+        <div id="mine"></div>
+        <div class="res" id="res"></div>
+        <button class="ghost more" id="moreBtn" style="display:none">Mostrar más</button>
+        <div id="ess"></div>
+        <div id="feat"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:22px 0}
+@media(max-width:860px){.ed{grid-template-columns:minmax(0,1fr)}}
+.keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px}
+.keys button,.mods button{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:46px;font-size:16px;padding:4px}
+.keys button:hover,.mods button:hover{border-color:var(--red)}
+.mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mods button{padding:4px 12px}
+.note-box{border-left:3px solid var(--red);padding:2px 0 2px 12px;margin:14px 0 0}
+#edprev{margin-top:12px}
+</style>
+<section class="view" id="v-escribir">
+  <div class="ed">
+    <div class="panel">
+      <h3>Pegar GABC</h3>
+      <p class="hint">GABC es el texto con que Gregorio escribe el canto. En <a href="https://gregobase.selapa.net/" target="_blank" rel="noopener">GregoBase</a>, cada pieza trae su código para copiar.</p>
+      <label class="f" for="gabc">Código</label>
+      <textarea id="gabc" rows="9" spellcheck="false" placeholder="(c4) Sal(c)ve(e) Re(g')gí(h)na(g.) (;)"></textarea>
+      <label class="f" for="gtitle">Título</label>
+      <input type="text" id="gtitle" placeholder="Opcional">
+      <div class="row" style="margin-top:12px"><button class="big" id="gplay" style="width:auto">Llevar a la partitura</button><button class="ghost" id="gcopy">Copiar código</button></div>
+      <p class="hint" id="gstat" style="margin-top:8px"></p>
+      <div class="note-box"><p style="margin:0"><b>¿Tenés una foto o un PDF?</b> Leer notación cuadrada desde una imagen no es fiable en el navegador. Mandámela en el chat y te la paso a GABC.</p></div>
+    </div>
+    <div class="panel">
+      <h3>Escribir nota por nota</h3>
+      <p class="hint">Escribí la sílaba, tocá sus notas y pasá a la siguiente. Un guion al final (glo-) une las sílabas de una palabra.</p>
+      <div class="row"><input type="text" id="ksyl" placeholder="Sílaba" style="flex:1" aria-label="Sílaba"><button class="ghost" id="knext">Sílaba nueva</button></div>
+      <label class="f">Grave</label><div class="keys" id="klow"></div>
+      <label class="f">Aguda</label><div class="keys" id="khigh"></div>
+      <div class="mods" id="kmods"></div>
+      <div id="edprev" class="score"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);margin-top:30px}
+footer p{font-size:14px;color:var(--mute);margin:14px 0}
+</style>
+<footer class="wrap"><p>Partituras de GregoBase (dominio público, CC0; versión de diciembre de 2026, sin las piezas marcadas con derechos). Tonos salmódicos, propio de la misa y Kyriale según los datos de jgabc, de Benjamin Bloomfield. El órgano se sintetiza en tu dispositivo: con auriculares se aprecia el pedal y la resonancia.</p></footer>
+
+<style>
+.console{position:fixed;left:0;right:0;bottom:0;z-index:20;color:#f3e9d6;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px),linear-gradient(#432819,#2f1b10);border-top:3px solid var(--brass);box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.console .wrap{padding-bottom:env(safe-area-inset-bottom)}
+.tp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 0}
+.rb{width:44px;height:44px;border-radius:50%;border:2px solid var(--brass);background:var(--ivory);color:#2a1a10;display:grid;place-items:center;flex:none}
+.rb.play{width:58px;height:58px;background:#a3141b;color:#fff}
+.pill{border:1px solid rgba(243,233,214,.35);background:transparent;color:#f3e9d6;border-radius:99px;padding:0 14px;min-height:44px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pill[aria-pressed=true],.pill.lit{background:#f3e9d6;color:#2a1a10;border-color:#f3e9d6}
+.tempo{display:flex;align-items:center;gap:8px;flex:1 1 180px}
+.tempo input,.drawer input[type=range]{flex:1;accent-color:var(--brass);min-height:40px;width:100%}
+.tempo output{font-size:14px;opacity:.8;min-width:64px}
+.trp{display:flex;align-items:center;gap:4px}
+.trp button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(243,233,214,.35);background:transparent;color:#f3e9d6;font-size:18px}
+.trp output{min-width:30px;text-align:center;font-size:15px}
+.now{flex-basis:100%;font-size:14px;opacity:.75;margin-top:-6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer{display:none;border-top:1px solid rgba(243,233,214,.18);max-height:min(66vh,600px);overflow-y:auto;padding:14px 0 16px}
+.console.open .drawer{display:block}
+.divs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr) minmax(0,1.1fr);gap:18px}
+@media(max-width:980px){.divs{grid-template-columns:minmax(0,1fr)}}
+.dv h4{font:600 15px/1 Cinzel,serif;color:var(--brass);margin:0 0 10px;font-weight:600}
+.knobs{display:flex;flex-wrap:wrap;gap:10px;padding:5px}
+.knob{width:70px;height:70px;border-radius:50%;border:0;padding:4px;background:radial-gradient(circle at 36% 30%,#fffdf7,#efe6d2 55%,#d3c4a6);box-shadow:inset 0 0 0 3px #1f130b,0 2px 3px rgba(0,0,0,.5);color:#1d1410;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .12s,box-shadow .12s,filter .12s;filter:brightness(.78) saturate(.8)}
+.knob span{font:700 11.5px/1.05 "Alegreya SC",serif;text-align:center}
+.knob small{font:500 12px/1 Alegreya,serif;margin-top:2px}
+.knob.red span,.knob.red small{color:#a3141b}
+.knob[aria-pressed=true]{filter:none;transform:translateY(-3px) scale(1.05);box-shadow:inset 0 0 0 3px #1f130b,0 0 0 3px var(--brass),0 9px 14px rgba(0,0,0,.5)}
+.pistons{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.piston{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#f3e9d6;font-size:13px;min-width:70px}
+.piston i{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffdf7,#d9cbb0);box-shadow:inset 0 0 0 2px #1f130b,0 2px 2px rgba(0,0,0,.5);display:block}
+.piston.lit i{box-shadow:inset 0 0 0 2px #1f130b,0 0 0 3px var(--brass)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:6px 22px;margin-top:16px}
+.ctl label.f{color:rgba(243,233,214,.75)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid rgba(243,233,214,.35);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:transparent;color:#f3e9d6;padding:8px 4px;min-height:42px;font-size:14px;border-right:1px solid rgba(243,233,214,.2)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:#f3e9d6;color:#2a1a10}
+.drawer .tg{font-size:15px;min-height:40px}
+.small{font-size:14px;opacity:.75;margin:6px 0 0}
+@media(max-width:640px){.pill .lbl{display:none}.pill{width:44px;padding:0;justify-content:center;flex:none}.tempo{order:9;flex-basis:100%!important}.tp{gap:8px 10px}.tempo label,.now,.hide-s{display:none}.tempo{flex:1 1 100px}.rb.play{width:52px;height:52px}.knob{width:62px;height:62px}.knob span{font-size:10.5px}.pill{padding:0 12px}body{padding-bottom:130px}.wait{bottom:128px}}
+</style>
+<button class="wait" id="wait">Respirá… tocá para seguir</button>
+<div class="console" id="console">
+  <div class="wrap">
+    <div class="drawer" id="drawer" aria-label="Registros del órgano">
+      <div class="divs">
+        <div class="dv"><h4>Pedal</h4><div class="knobs" data-div="P"></div></div>
+        <div class="dv"><h4>Gran Órgano · acompañamiento</h4><div class="knobs" data-div="I"></div></div>
+        <div class="dv"><h4>Positivo · melodía</h4><div class="knobs" data-div="II"></div></div>
+      </div>
+      <h4 style="font:600 15px Cinzel,serif;color:var(--brass);margin:18px 0 4px">Combinaciones</h4>
+      <div class="pistons" id="pistons"></div>
+      <div class="ctl">
+        <div><label class="f">Sostén</label><div class="seg" data-k="acc"><button data-v="chords">Acordes</button><button data-v="drone">Bordón modal</button><button data-v="none">Solo melodía</button></div><p class="small" id="accHelp"></p></div>
+        <div><label class="f">Recinto</label><div class="seg" data-k="room"><button data-v="capilla">Capilla</button><button data-v="parroquia">Parroquia</button><button data-v="catedral">Catedral</button></div></div>
+        <div><label class="f" for="swell">Expresión (caja expresiva)</label><input type="range" id="swell" min="0" max="100"></div>
+        <div><label class="f" for="accVol">Acompañamiento</label><input type="range" id="accVol" min="0" max="100"></div>
+        <div><label class="f" for="melVol">Melodía</label><input type="range" id="melVol" min="0" max="100"></div>
+        <div><label class="f" for="rev">Resonancia</label><input type="range" id="rev" min="0" max="100"></div>
+        <div><label class="f" for="breath">Respiraciones: de breves a amplias</label><input type="range" id="breath" min="0" max="100"><p class="small">En la media barra el órgano sostiene y solo calla la melodía; en la barra entera y en la doble el organista levanta las manos con el coro y vuelve a entrar con la primera sílaba. Con respiraciones amplias, también levanta en la media barra.</p></div>
+        <div><label class="f" for="human">Interpretación: de mecánica a humana</label><input type="range" id="human" min="0" max="100"><p class="small">Los acordes entran con pequeños desfasajes de dedos, las frases respiran y se demoran en las cadencias, las sílabas acentuadas pesan un poco más y el viento del fuelle no es perfectamente estable.</p></div>
+        <div><label class="f">Tu voz</label><div class="seg" data-k="voice"><button data-v="low">Grave</button><button data-v="mid">Media</button><button data-v="high">Aguda</button><button data-v="fem">Fem.</button></div><div class="trp" style="margin-top:8px"><button id="tdown2" aria-label="Medio tono abajo">−</button><output id="tout2">0</output><button id="tup2" aria-label="Medio tono arriba">+</button><span class="small" style="margin:0 0 0 6px">transportar</span></div><p class="small" id="tinfo"></p></div>
+        <div>
+          <label class="tg"><input type="checkbox" id="phrase"> Esperarme en cada pausa</label>
+          <label class="tg"><input type="checkbox" id="intro"> Introducción: tocar la primera frase</label>
+          <label class="tg"><input type="checkbox" id="loop"> Repetir al terminar</label>
+          <label class="tg"><input type="checkbox" id="showch"> Mostrar acordes</label>
+        </div>
+      </div>
+    </div>
+    <div class="tp">
+      <button class="rb" id="prev" aria-label="Frase anterior"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 5v14M19 5l-10 7 10 7z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+      <button class="rb play" id="play" aria-label="Tocar"><svg width="24" height="24" viewBox="0 0 24 24" id="playIco"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
+      <button class="rb" id="next" aria-label="Frase siguiente"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+      <button class="rb" id="stop" aria-label="Detener"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="currentColor"/></svg></button>
+      <button class="pill" id="tone0" aria-label="Dar el tono" title="Toca la nota inicial con su acorde"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v8a4 4 0 0 0 8 0V3M12 15v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lbl">Dar el tono</span></button>
+      <div class="tempo"><label for="tempo" style="font-size:15px">Tempo</label><input type="range" id="tempo" min="80" max="240" step="5"><output id="tempoOut"></output></div>
+      <div class="trp hide-s"><button id="tdown" aria-label="Medio tono abajo">−</button><output id="tout">0</output><button id="tup" aria-label="Medio tono arriba">+</button></div>
+      <button class="pill" id="regBtn" aria-expanded="false" aria-label="Registros"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="lbl">Registros</span></button>
+      <div class="now" id="now"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Motor del organista: parser GABC, modo, armonización, voces, tonos salmódicos.
+   Sin DOM: se prueba en node y se incrusta en la página. */
+const ORG = (() => {
+  const PITCHES = 'abcdefghijklmnp';
+  const STEP_ST = [0, 2, 4, 5, 7, 9, 11];
+  const PC_NAMES = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+  const SOLF = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];
+  const pcOf = s => ((s % 12) + 12) % 12;
+  const BAR_REST = { 1: 0.25, 2: 0.4, 3: 0.75, 4: 1.1, 5: 1.6 };
+
+  function cleanText(t) {
+    return t
+      .replace(/<v>[\s\S]*?<\/v>/gi, '')
+      .replace(/<alt>[\s\S]*?<\/alt>/gi, '')
+      .replace(/<sp>\s*V\/\s*<\/sp>\.?/gi, '℣')
+      .replace(/<sp>\s*R\/\s*<\/sp>\.?/gi, '℟')
+      .replace(/<sp>\s*\+\s*<\/sp>/gi, '✠')
+      .replace(/<sp>\s*\*\s*<\/sp>/gi, '*')
+      .replace(/<sp>'(ae|æ)<\/sp>/gi, 'ǽ')
+      .replace(/<sp>(ae|æ)<\/sp>/gi, 'æ')
+      .replace(/<sp>'?(oe|œ)<\/sp>/gi, 'œ')
+      .replace(/<\/?[a-z]+[^>]*>/gi, '')
+      .replace(/[{}]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function parseHeader(src) {
+    const header = {};
+    let body = src;
+    const sep = src.indexOf('%%');
+    if (sep >= 0) {
+      const h = src.slice(0, sep);
+      body = src.slice(sep + 2);
+      for (const line of h.split('\n')) {
+        const m = line.match(/^\s*([\w-]+)\s*:\s*(.*?);?\s*$/);
+        if (m) header[m[1].toLowerCase()] = m[2];
+      }
+    }
+    return { header, body };
+  }
+
+  function semiFor(L, clef, acc) {
+    const doIdx = clef.t === 'c' ? 2 * clef.line + 1 : 2 * clef.line + 1 - 3;
+    const deg = L - doIdx;
+    const oct = Math.floor(deg / 7);
+    const step = ((deg % 7) + 7) % 7;
+    let a = 0;
+    if (L in acc) a = acc[L];
+    else if (step === 6 && clef.flat) a = -1;
+    return { deg, step, acc: a, semi: STEP_ST[step] + 12 * oct + a };
+  }
+
+  function parseGabc(src) {
+    const { header, body: raw } = parseHeader(String(src || ''));
+    const body = raw.replace(/(^|[^\\])%[^\n]*/g, '$1');
+    const re = /([^()]*)\(([^()]*)\)/g;
+    const syls = [], notes = [];
+    let clef = { t: 'c', line: 4, flat: false };
+    let acc = {};
+    let wordIdx = 0, first = true, m;
+    let sawClef = false;
+
+    const lastNote = () => notes[notes.length - 1];
+
+    while ((m = re.exec(body))) {
+      const rawT = m[1];
+      const newWord = first || /^\s/.test(rawT);
+      first = false;
+      if (newWord) { wordIdx++; acc = {}; }
+      const syl = { text: cleanText(rawT), raw: rawT, items: [], word: wordIdx, newWord };
+      const si = syls.length;
+      syls.push(syl);
+
+      let n = m[2].split('|').filter((_, i) => i % 2 === 0).join('');
+      n = n.replace(/\[[^\]]*\]/g, '');
+      let i = 0, neumeStart = true, firstInSyl = true;
+      while (i < n.length) {
+        const c = n[i];
+        const rest = n.slice(i);
+        const cm = /^([cf])(b?)([1-5])/.exec(rest);
+        if (cm && (i === 0 || /[\s,;:`@!\/]/.test(n[i - 1]))) {
+          clef = { t: cm[1], line: +cm[3], flat: !!cm[2] };
+          acc = {};
+          sawClef = true;
+          syl.items.push({ k: 'clef', clef: { ...clef } });
+          i += cm[0].length;
+          continue;
+        }
+        if (c === ':' || c === ';' || c === ',' || c === '`') {
+          let b;
+          if (rest.startsWith('::')) { b = 5; i += 2; }
+          else if (c === ':') { b = 4; i++; }
+          else if (c === ';') { b = 3; i++; }
+          else if (c === ',') { b = 2; i++; }
+          else { b = 1; i++; }
+          while (i < n.length && /[0-9'?_]/.test(n[i])) i++;
+          syl.items.push({ k: 'bar', b });
+          const ln = lastNote();
+          if (ln) ln.bar = Math.max(ln.bar || 0, b);
+          if (b >= 3) acc = {};
+          neumeStart = true;
+          continue;
+        }
+        if (c === ' ' || c === '/') {
+          neumeStart = true;
+          if (syl.items.length && syl.items[syl.items.length - 1].k !== 'sp') syl.items.push({ k: 'sp' });
+          i++;
+          continue;
+        }
+        if (c === 'z' || c === 'Z') { i++; while (i < n.length && /[0+\-]/.test(n[i])) i++; continue; }
+        const L = PITCHES.indexOf(c.toLowerCase());
+        if (L >= 0) {
+          const nx = n[i + 1];
+          if (nx === 'x' || nx === 'y' || nx === '#') {
+            acc[L] = nx === 'x' ? -1 : nx === 'y' ? 0 : 1;
+            syl.items.push({ k: 'acc', L, a: acc[L] });
+            i += 2;
+            if (n[i] === '?') i++;
+            continue;
+          }
+          if (nx === '+') { syl.items.push({ k: 'custos', L }); i += 2; continue; }
+          i++;
+          let vc = 0, sc = 0, dots = 0, ep = 0, ictus = false, quil = false, liq = false, virga = false, ori = false;
+          while (i < n.length) {
+            const ch = n[i];
+            if (ch === 'v') { vc++; virga = true; i++; }
+            else if (ch === 'V') { virga = true; i++; }
+            else if (ch === 's') { sc++; i++; }
+            else if (ch === 'w' || ch === 'W') { quil = true; i++; }
+            else if (ch === 'o' || ch === 'O') { ori = true; i++; }
+            else if (ch === '~' || ch === '<' || ch === '>') { liq = true; i++; }
+            else if (ch === '.') { dots++; i++; }
+            else if (ch === '_') { ep++; i++; while (i < n.length && /[0-9]/.test(n[i])) i++; }
+            else if (ch === "'") { ictus = true; i++; while (i < n.length && /[0-9]/.test(n[i])) i++; }
+            else if (ch === 'r' || ch === 'R' || ch === 'q' || ch === 'Q') { i++; while (i < n.length && /[0-9]/.test(n[i])) i++; }
+            else if (/[0-9?]/.test(ch)) i++;
+            else break;
+          }
+          const reps = Math.max(1, vc, sc);
+          if (quil) {
+            const pn = lastNote();
+            if (pn && pn.syl === si && !pn.dotted) pn.dur = Math.max(pn.dur, 1.5);
+          }
+          for (let r = 0; r < reps; r++) {
+            const p = semiFor(L, clef, acc);
+            const note = {
+              L, ...p, dur: 1, syl: si, word: wordIdx,
+              first: firstInSyl, neumeStart, dotted: false, ep: false, ictus: r === 0 && ictus,
+              incl: c !== c.toLowerCase(), virga, quil, liq, ori, bar: 0,
+            };
+            if (liq) note.dur = 0.85;
+            notes.push(note);
+            syl.items.push({ k: 'note', i: notes.length - 1 });
+            if (syl.firstNote === undefined) syl.firstNote = notes.length - 1;
+            firstInSyl = false;
+            neumeStart = false;
+          }
+          // puntos y episemas sobre las últimas notas
+          for (let d = 0; d < Math.min(dots, 3); d++) {
+            const t = notes[notes.length - 1 - d];
+            if (t && t.syl === si && !t.dotted) { t.dotted = true; t.dur = 2; }
+          }
+          for (let d = 0; d < Math.min(ep, 4); d++) {
+            const t = notes[notes.length - 1 - d];
+            if (t && t.syl === si && !t.dotted && !t.ep) { t.ep = true; t.dur = Math.max(t.dur, 1.4); }
+          }
+          continue;
+        }
+        i++; // '!', '-', '@', '{', etc.
+      }
+    }
+
+    // alargar la última nota antes de las barras
+    for (const nt of notes) {
+      if (nt.bar >= 4 && !nt.dotted) nt.dur = Math.max(nt.dur, 2);
+      else if (nt.bar === 3 && !nt.dotted) nt.dur = Math.max(nt.dur, 1.6);
+    }
+    if (notes.length) notes[notes.length - 1].bar = Math.max(notes[notes.length - 1].bar, 5);
+    let mode = null;
+    const hm = (header.mode || '').match(/\d/);
+    if (hm) mode = +hm[0];
+    return { header, syls, notes, mode, name: header.name || '', sawClef };
+  }
+
+  /* ---------- modo ---------- */
+  function detectMode(notes) {
+    if (!notes.length) return null;
+    const f = notes[notes.length - 1];
+    const map = { 0: [5, 6], 1: [1, 2], 2: [3, 4], 3: [5, 6], 4: [7, 8], 5: [1, 2], 6: [3, 4] };
+    const pair = map[f.step];
+    if (!pair) return null;
+    let lo = Infinity, hi = -Infinity;
+    for (const n of notes) { lo = Math.min(lo, n.deg); hi = Math.max(hi, n.deg); }
+    lo -= f.deg; hi -= f.deg;
+    const plagal = lo <= -3 || (hi <= 4 && lo <= -2);
+    return plagal ? pair[1] : pair[0];
+  }
+  const MODE_INFO = {
+    1: 'protus auténtico', 2: 'protus plagal', 3: 'deuterus auténtico', 4: 'deuterus plagal',
+    5: 'tritus auténtico', 6: 'tritus plagal', 7: 'tetrardus auténtico', 8: 'tetrardus plagal',
+  };
+
+  /* ---------- acordes (marco relativo: do = 0) ---------- */
+  const CHORDS = [
+    { r: 0, q: '', pcs: [0, 4, 7] },
+    { r: 2, q: 'm', pcs: [2, 5, 9] },
+    { r: 4, q: 'm', pcs: [4, 7, 11], si: 0 },
+    { r: 5, q: '', pcs: [5, 9, 0] },
+    { r: 7, q: '', pcs: [7, 11, 2], si: 0 },
+    { r: 9, q: 'm', pcs: [9, 0, 4] },
+    { r: 10, q: '', pcs: [10, 2, 5], si: -1 },
+    { r: 7, q: 'm', pcs: [7, 10, 2], si: -1 },
+  ];
+  CHORDS.forEach((c, i) => (c.id = i));
+
+  function harmonize(notes, opts = {}) {
+    const N = notes.length;
+    const out = new Array(N).fill(null);
+    if (!N) return out;
+    const mode = opts.mode || detectMode(notes);
+    const last = notes[N - 1];
+    const finalPc = opts.finalPc != null ? opts.finalPc : pcOf(last.semi);
+    const domPc = mode ? pcOf(finalPc + { 1: 7, 2: 3, 3: 8, 4: 5, 5: 7, 6: 4, 7: 7, 8: 5 }[mode]) : -1;
+    const siNotes = notes.filter(n => n.step === 6);
+    const defSi = siNotes.length && siNotes.filter(n => n.acc === -1).length * 2 >= siNotes.length ? -1 : 0;
+
+    // puntos de cambio posibles
+    const pts = [];
+    let sinceLast = 99;
+    for (let i = 0; i < N; i++) {
+      const n = notes[i];
+      const prev = notes[i - 1];
+      const isPt = i === 0 || n.first || n.dotted || n.ep || n.ictus || (prev && prev.bar >= 2)
+        || (n.neumeStart && sinceLast >= 2.5) || n.bar >= 3;
+      if (isPt) { pts.push(i); sinceLast = 0; }
+      sinceLast += n.dur;
+    }
+    // la última nota de cada frase decide su propio acorde
+    const isPhraseEnd = i => notes[i].bar >= 3;
+    const segs = [];
+    for (let k = 0; k < pts.length; k++) {
+      const a = pts[k], b = (k + 1 < pts.length ? pts[k + 1] : N) - 1;
+      let cut = -1;
+      for (let j = a; j < b; j++) if (isPhraseEnd(j)) { cut = j; break; }
+      if (cut >= 0) { segs.push([a, cut]); if (cut + 1 <= b) segs.push([cut + 1, b]); }
+      else segs.push([a, b]);
+    }
+
+    let siState = defSi;
+    let cur = null, curDur = 0;
+    const finalChord = (() => {
+      if (mode === 4) { const a = CHORDS.find(c => c.r === pcOf(finalPc + 5) && c.q === 'm'); if (a) return a; }
+      const own = CHORDS.find(c => c.r === finalPc && c.si === undefined) || CHORDS.find(c => c.r === finalPc);
+      if (own) return own;
+      return CHORDS.find(c => c.pcs.includes(finalPc));
+    })();
+
+    for (let s = 0; s < segs.length; s++) {
+      const [a, b] = segs[s];
+      const seg = notes.slice(a, b + 1);
+      for (const n of seg) if (n.step === 6) siState = n.acc;
+      const endBar = notes[b].bar;
+      const isLastSeg = s === segs.length - 1;
+      const head = seg[0];
+      const headPc = pcOf(head.semi);
+      const segDur = seg.reduce((t, n) => t + n.dur, 0);
+      const allowed = CHORDS.filter(c => c.si === undefined || c.si === siState);
+      const score = c => {
+        let sc = 0;
+        seg.forEach((n, j) => {
+          const w = n.dur * (j === 0 ? 1.6 : 1) * (n.dotted ? 1.3 : 1);
+          sc += c.pcs.includes(pcOf(n.semi)) ? w : -0.45 * w;
+        });
+        if (!c.pcs.includes(headPc)) sc -= 3;
+        if (c.r === finalPc) sc += 0.35;
+        if (c.r === domPc) sc += 0.15;
+        if (c.si === -1 && !seg.some(n => n.step === 6)) sc -= 0.35;
+        if (c.si === 0 && !seg.some(n => n.step === 6)) sc -= 0.2;
+        if (endBar >= 3) {
+          const lp = pcOf(seg[seg.length - 1].semi);
+          if (c.r === lp) sc += 0.8;
+          if (c.r === finalPc && c.pcs.includes(lp)) sc += 0.9;
+        }
+        if (cur && c.id === cur.id) sc += 0.4;
+        return sc;
+      };
+      let pick;
+      if (isLastSeg && finalChord && finalChord.pcs.includes(headPc)) pick = finalChord;
+      else {
+        let best = null, bs = -Infinity;
+        for (const c of allowed) { const v = score(c); if (v > bs) { bs = v; best = c; } }
+        pick = best;
+        if (cur && allowed.includes(cur) && cur.pcs.includes(headPc) && endBar < 3) {
+          const keep = score(cur);
+          const tolerance = curDur < 2 ? 1.6 : 0.8;
+          if (keep >= bs - tolerance) pick = cur;
+        }
+      }
+      if (cur && pick.id === cur.id) curDur += segDur; else { cur = pick; curDur = segDur; }
+      for (let j = a; j <= b; j++) out[j] = pick;
+      if (endBar >= 4) siState = defSi;
+    }
+    return out;
+  }
+
+  function droneFor(notes, mode, fpc) {
+    const f = fpc != null ? fpc : pcOf(notes[notes.length - 1].semi);
+    const fifth = pcOf(f + (f === 11 ? 6 : 7));
+    return { r: f, q: '5', pcs: [f, fifth], drone: true, id: 100 + f };
+  }
+
+  /* ---------- voces (absolutas, en MIDI) ---------- */
+  function voiceChord(pcs, prev, lo, hi) {
+    const set = pcs.map(pcOf);
+    const cands = [];
+    for (let m = lo; m <= hi; m++) if (set.includes(pcOf(m))) cands.push(m);
+    const need = Math.min(3, new Set(set).size);
+    let best = null, bc = Infinity;
+    const mid = (lo + hi) / 2;
+    for (let x = 0; x < cands.length; x++)
+      for (let y = x + 1; y < cands.length; y++)
+        for (let z = y + 1; z < cands.length; z++) {
+          const a = cands[x], b = cands[y], c = cands[z];
+          if (b - a < 3 || c - b < 3 || b - a > 9 || c - b > 9) continue;
+          if (new Set([pcOf(a), pcOf(b), pcOf(c)]).size < need) continue;
+          let cost = prev ? Math.abs(a - prev[0]) + Math.abs(b - prev[1]) + Math.abs(c - prev[2])
+            : Math.abs((a + b + c) / 3 - mid) * 1.5 + (c - a) * 0.2;
+          if (cost < bc) { bc = cost; best = [a, b, c]; }
+        }
+    if (!best) best = cands.slice(0, 3);
+    return best;
+  }
+  function bassFor(rootPc, prevBass, lo, hi) {
+    let best = null, bc = Infinity;
+    for (let m = lo; m <= hi; m++) if (pcOf(m) === rootPc) {
+      const c = prevBass == null ? Math.abs(m - (lo + hi) / 2) : Math.abs(m - prevBass) + 0.01 * Math.abs(m - (lo + hi) / 2);
+      if (c < bc) { bc = c; best = m; }
+    }
+    return best;
+  }
+  function droneVoicing(pcs, lo) {
+    let f = lo; while (pcOf(f) !== pcs[0]) f++;
+    return [f, f + pcOf(pcs[1] - pcs[0]), f + 12];
+  }
+
+  function chordName(c, transpose) {
+    if (!c) return '';
+    const n = PC_NAMES[pcOf(c.r + transpose)];
+    return c.q === 'm' ? n + ' m' : c.q === '5' ? n + ' (5ª)' : n;
+  }
+
+  /* ---------- tonos salmódicos (de jgabc, Bloomfield, MIT) ---------- */
+  const TONES = {
+    '1': { clef: 'c4', mediant: "f gh hr 'ixi hr 'g hr h.", solemn: "f gh hr hg ixgi h hr 'hg gh..",
+      terms: { D: "hr g f 'gh gr gvFED.", D2: "hr g f gr 'gf d.", f: "hr g f 'gh gr gf..", g: "hr g f 'gh gr g.", g2: "hr g f 'g gr ghg.", g3: "hr g f 'g gr g.", a: "hr g f 'g hr h.", a2: "hr g f 'g gr gh..", a3: "hr g f 'gh gr gh.." } },
+    '2': { clef: 'f3', mediant: "e f hr 'i hr h.", solemn: "e fe eh hr hg hi i 'hi hr h.", terms: { D: "hr g 'e fr f." } },
+    '3': { clef: 'c4', mediant: "g hj jr 'k jr jr 'ih j.", solemn: "g hj jr 'jk jr jr 'ih hj..",
+      terms: { b: "jr h 'j jr i.", a: "jr h 'j jr ih..", a2: "jr ji hi 'h gr gh..", g: "jr ji hi 'h gr g.", g2: "jr h j i 'h gr g." } },
+    '4': { clef: 'c4', mediant: "h gh hr g h 'i hr h.", solemn: "h gh hr hg gi i 'hi hr h.", terms: { g: "hr 'h gr g.", E: "hr g h ih gr 'gf e." } },
+    '4 alt': { clef: 'c3', mediant: "i hi ir h i 'j ir i.", solemn: "i hi ir ih hj j 'ij ir i.", terms: { c: "ir 'i hr h.", A: "ir h i j 'h fr f.", 'A*': "ir h i j 'h fr fg..", d: "ir h i j 'h ir i." } },
+    '5': { clef: 'c3', mediant: "d f hr 'i hr h.", solemn: "d f hr i 'i hr h.", terms: { a: "hr 'i gr 'h fr f." } },
+    '6': { clef: 'c4', mediant: "f gh hr 'ixi hr 'g hr h.", solemn: "f gh hr hg ixgi h hr 'hg gh..", terms: { F: "hr f gh 'g fr f." } },
+    '7': { clef: 'c3', mediant: "hg hi ir 'k jr 'i jr j.", solemn: "ehg hi ir 'ik jr jr 'ji ij..",
+      terms: { a: "ir 'j ir 'h hr gf..", b: "ir 'j ir 'h hr g.", c: "ir 'j ir 'h hr gh..", c2: "ir 'j ir 'h hr ih..", d: "ir 'j ir 'h hr gi.." } },
+    '8': { clef: 'c4', mediant: "g h jr 'k jr j.", solemn: "g hg gj jr ji jk k 'jk jr j.", terms: { G: "jr i j 'h gr g.", 'G*': "jr i j 'h gr gh..", c: "jr h j 'k jr j." } },
+    'per.': { clef: 'c4', mediant: "ixhi hr g ixi h 'g fr f.", terms: { d: "gr d 'f fr ed.." } },
+  };
+  const TONE_MODE = { '1': 1, '2': 2, '3': 3, '4': 4, '4 alt': 4, '5': 5, '6': 6, '7': 7, '8': 8, 'per.': 1 };
+
+  // devuelve [{notes:[...], rec:bool, accent:bool}] por sílaba de la fórmula
+  function formulaTokens(str, clef) {
+    const toks = str.trim().split(/\s+/);
+    const src = '(' + clef + ') ' + toks.map(t => 'x(' + t.replace(/^'/, '').replace(/r(?=$|[^0-9])/g, '') + ')').join(' ');
+    const p = parseGabc(src);
+    const out = toks.map(t => ({ accent: t.startsWith("'"), rec: /r(?=$|[^0-9])/.test(t.replace(/^'/, '')), notes: [] }));
+    for (const n of p.notes) out[n.syl - 1] && out[n.syl - 1].notes.push(n);
+    return out;
+  }
+  function splitFormula(tokens) {
+    const k = tokens.findIndex(t => t.rec);
+    const into = tokens.slice(0, Math.max(k, 0));
+    const tenor = tokens[k] ? tokens[k].notes[0] : tokens[0].notes[0];
+    const cad = tokens.slice(k + 1);
+    return { into, tenor, cad };
+  }
+  function flexOf(tenor) {
+    const st = tenor.step;
+    const below = (st + 6) % 7;
+    const semiDown = pcOf(STEP_ST[st] - STEP_ST[below]) === 1;
+    const drop = semiDown ? (pcOf(STEP_ST[st] - STEP_ST[(st + 5) % 7])) : pcOf(STEP_ST[st] - STEP_ST[below]);
+    return { ...tenor, semi: tenor.semi - drop, step: semiDown ? (st + 5) % 7 : below, acc: 0, deg: tenor.deg - (semiDown ? 2 : 1) };
+  }
+
+  function buildTone(key, term, solemn) {
+    const T = TONES[key];
+    const med = splitFormula(formulaTokens(solemn && T.solemn ? T.solemn : T.mediant, T.clef));
+    const tm = splitFormula(formulaTokens(T.terms[term] || Object.values(T.terms)[0], T.clef));
+    const mode = TONE_MODE[key];
+    const mk = (n, extra) => ({ ...n, dur: 1, first: true, neumeStart: true, dotted: false, ep: false, ictus: false, bar: 0, ...extra });
+    const seqFrom = (tokens, endBar) => {
+      const out = [];
+      tokens.forEach(t => t.notes.forEach((n, j) => out.push(mk(n, { first: j === 0, dur: n.dotted ? 2 : 1 }))));
+      if (out.length) { out[out.length - 1].bar = endBar; out[out.length - 1].dur = 2; }
+      return out;
+    };
+    const tenorNote = mk(med.tenor, { dur: 4 });
+    const tenor2 = mk(tm.tenor, { dur: 4 });
+    const intoN = seqFrom(med.into, 0);
+    if (intoN.length) intoN[intoN.length - 1].bar = 0;
+    const medCad = seqFrom(med.cad, 3);
+    const termCad = seqFrom(tm.cad, 5);
+    const flex = mk(flexOf(med.tenor), { dur: 3, bar: 2 });
+    // armonizar el verso entero de una vez para que haya coherencia
+    const all = [...intoN, tenorNote, ...medCad, tenor2, ...termCad];
+    const fpc = { 1: 2, 2: 2, 3: 4, 4: 4, 5: 5, 6: 5, 7: 7, 8: 7 }[mode];
+    const ch = harmonize(all, { mode, finalPc: fpc });
+    let k = 0;
+    const take = arr => arr.map(n => ({ n, c: ch[k++] }));
+    const res = { mode, into: take(intoN), tenor: take([tenorNote])[0], med: take(medCad), tenor2: take([tenor2])[0], term: take(termCad) };
+    const fc = harmonize([tenorNote, flex], { mode, finalPc: fpc });
+    res.flex = { n: flex, c: fc[1] };
+    res.allNotes = all;
+    return res;
+  }
+
+  function countSyl(s) {
+    const m = String(s).toLowerCase().replace(/[^a-záéíóúüæœǽ\s]/g, '').match(/[aeiouyáéíóúüæœǽ]+/g);
+    return m ? m.length : 0;
+  }
+  function splitVerse(line) {
+    const v = line.replace(/^\d+\.?\s*/, '');
+    let flex = null, a, b;
+    const star = v.indexOf('*');
+    if (star >= 0) { a = v.slice(0, star).trim(); b = v.slice(star + 1).trim(); }
+    else {
+      const mid = Math.floor(v.length / 2);
+      let cut = -1, bd = Infinity;
+      v.replace(/[,;:]/g, (mm, idx) => { if (Math.abs(idx - mid) < bd) { bd = Math.abs(idx - mid); cut = idx; } return mm; });
+      if (cut < 0) { a = v; b = ''; } else { a = v.slice(0, cut + 1).trim(); b = v.slice(cut + 1).trim(); }
+    }
+    const fx = a.indexOf('†');
+    if (fx >= 0) { flex = a.slice(0, fx).trim(); a = a.slice(fx + 1).trim(); }
+    return { flex, a, b };
+  }
+
+  return {
+    parseGabc, detectMode, harmonize, droneFor, voiceChord, bassFor, droneVoicing, chordName,
+    TONES, TONE_MODE, buildTone, splitVerse, countSyl, MODE_INFO, PC_NAMES, SOLF, BAR_REST, pcOf, cleanText,
+  };
+})();
+
+
+</script>
+<script>
+const FEATURED = [{"id":2435,"g":"Antífonas marianas","t":"Salve Regina","s":"tono simple","m":"5","gabc":"(c4) SAl(c)ve,(e) Re(g')gí(h)na,(g.) *() ma(h)ter(j') mi(i)se(h)ri(g)cór(h')di(g)ae :(g.) (;) Vi(j)ta,(g') dul(h)cé(ff)do,(d.) (;) et(e) spes(f) no(g')stra,(e) sal(e[ll:1]d)ve.(c.) (::) Ad(g) te(h) cla(i')má(j)mus,(g.) (;) éx(h)su(i)les,(j) fí(i')li(h)i(g') He(h)vae.(g.) (::) Ad(j) te(g') sus(h)pi(f')rá(d)mus,(e'_[oh:h]) (;) ge(e)mén(g')tes(h) et(j') flen(h)tes(g'_[oh:h]) (;) in(h) hac(g') la(f)cri(e')má(d)rum(e') val(d)le.(c.) (::) E(g){ia}(h') er(i)go,(j'_) Ad(g)vo(h')cá(j)ta(i') no(h)stra,(g.) (;) il(j)los(g') tu(h)os(f'_) mi(d)se(e')ri(f)cór(g')des(f) ó(h')cu(g)los(g'_[oh:h]) (`) ad(f) nos(e') con(d)vér(e[ll:1]d)te.(c.) (::) Et(g) Je(hi)sum,(jj) be(i)ne(g')dí(h)ctum(g') fru(g)ctum(h') ven(j)tris(i') tu(h)i,(g.) (;) no(c)bis(g'_[oh:h]) post(h) hoc(j') ex(i)sí(h')li(g)um(e'_[oh:h]) os(f)tén(e[ll:1]d)de.(c.) (::) O(e!fwg) cle(ee)mens :(c.) (::) O(g!hwi/ji) pi(hg)a :(g.) (::) O(jjj//ghf'fd) dul(ef)cis(g'_[oh:h]) *(;) Vir(c)go(f') Ma(e)rí(dc)a.(c.) (::)"},{"id":2715,"g":"Antífonas marianas","t":"Salve Regina","s":"tono solemne","m":"1","gabc":"(c4) SAl(hhgh)ve,(d.) *(,) Re(hg)gí(fe/fgf)na,(e[ll:1]d..) (;) ma(c)ter(d) mi(dc)se(d)ri(ef)cór(g)di(dec)ae :(d.) (::) Vi(hhgh)ta,(d.) (,) dul(hg)cé(fe/fgf)do,(e[ll:1]d..) (;) et(c) spes(d) no(ef)stra,(g.) (,) sal(dec)ve.(d.) (::) Ad(df) te(h') cla(g)má(gfh)mus,(e.) (;) éx(g)su(f)les,(edg.) (,) fí(c)li(d)i(edg) He(fe)vae.(d.) (::) Ad(df) te(h') su(j)spi(g)rá(gfg)mus,(h.) (;) ge(d)mén(fg~)tes(g') et(d) flen(fvED)tes(c.) (;) in(d) hac(dcf) la(gh)cri(g)má(fe)rum(g) val(fe~)le.(dcd.) (::) E(ffg){ia}(f) er(gh~)go,(h'_) (,) Ad(j)vo(g)cá(hvGF)ta(d') no(g)stra,(h.) (;) il(k)los(k) tu(ji/jk)os(h'_) (,) mi(k)se(j')ri(h)cór(gfh')des(g) ó(de)cu(f)los(evDC.) (;) ad(cd) nos(f) con(gf~)vér(dcd)te.(d.) (::) Et(d) Je(a)sum,(c_[ll:1]d) (,) be(d)ne(de)dí(e[ll:1]dd)ctum(c') fru(g)ctum(f) ven(e[ll:1]d~)tris(g) tu(fe)i,(dcd.) (;) no(ixdh'!iv)bis(h.) (,) post(hvGF) hoc(g') ex(d)sí(f)li(fe)um(dc__) (,) os(efe)tén(d.)de.(d.) (::) O(hhg/h!iwj) cle(ivHG)mens :(h.) (::) O(g.h!iwjji) pi(hg)a :(gh..) (::) O(hd__fvEDC'd) (,) (de!fg) dul(gf~)cis(g_[uh:l]h) *() Vir(d)go(c') Ma(d)rí(dgff)a.(e[ll:1]d..) (::)"},{"id":2290,"g":"Antífonas marianas","t":"Regina caeli","s":"tono simple, Pascua","m":"6","gabc":"(c4) RE(f)gí(g)na(f') cae(g)li(h.) *() lae(ixi)tá(h)re,(g'_[oh:h]) al(ixi)le(h')lú(g){ia} :(f.) (;) Qui(f)a(j'_) quem(j) me(k')ru(j)í(ixi')sti(h) por(f')tá(g)re,(h'_) al(ixi)le(h')lú(g){ia} :(f.) (:) Re(j)sur(j')ré(k)xit,(j'_) sic(j)ut(f') di(g)xit,(f'_) <nlba>al(g)le(h')lú(ixi){ia} :<\/nlba>(j.) (;) O(j)ra(f) pro(g') no(ixi)bis(h') De(g)um,(f.) al(e)le(g)lú(gg){ia}.(f.) (::)"},{"id":1851,"g":"Antífonas marianas","t":"Alma Redemptoris Mater","s":"tono simple, Adviento y Navidad","m":"5","gabc":"(c4) A<sc>l<\/sc>(c_0!ef/gh)ma(g.) *() Red(g)em(g')ptó(h)ris(i') Ma(j)ter,(g.) (;) quae(e) pér(e')vi(e)a(f') cae(e)li(d') por(e)ta(f') ma(h)nes,(g.) (;) Et(h) stel(j)la(i') ma(h)ris,(g.) (;) suc(e)cúr(f')re(e) ca(d')dén(e)ti(g.) (;) súr(e)ge(f)re(g') qui(h) cu(j')rat(i) pó(k')pu(j)lo :(j.) (:) Tu(j) quae(i') ge(j)nu(j')í(k)sti,(g'_[oh:h]) (;) na(j)tú(i')ra(h) mi(g')rán(f)te,(e.) (;) tu(e)um(e) san(h')ctum(g) Ge(f')ni(e)tó(de)rem :(fe..) (:) Vir(j)go(i') pri(h)us(g'_[oh:h]) ac(h) po(g)sté(e')ri(f)us,(g.) (;) Ga(h)bri(h)é(j')lis(h) ab(g') o(f)re(e'_[oh:h]) (;) su(f)mens(e') il(g)lud(g') A(h)ve,(g.) (;) pec(j)ca(i')tó(j)rum(hg) mi(h)se(f)ré(e[ll:1]d)re.(c.) (::)\r\n"},{"id":2153,"g":"Antífonas marianas","t":"Ave Regina caelorum","s":"tono simple, Cuaresma","m":"6","gabc":"(c4) A(f)ve(e') Re(d)gí(c')na(d) cae(f')ló(g)rum,(f.) *(;) A(h')ve(j) Dó(ixi')mi(g)na(h') An(g)ge(f')ló(h)rum :(g.) (;) Sal(f)ve(e') ra(d)dix,(c') sal(d)ve(f') por(g)ta,(f'_) (;) Ex(h) qua(g') mun(ixi)do(h') lux(g) est(d') or(g)ta :(f.) (:) Gau(f)de(g') Vir(h)go(h') glo(g)ri(h')ó(ixi)sa,(h'_) (;) Su(j)per(ixi') o(h)mnes(g') spe(f)ci(d')ó(g)sa :(f.) (:) Va(ixi)le,(h') o(g) val(ixi)de(h') de(g)có(f!gwh)ra,(h.) (;) Et(j) pro(ixi) no(ixijk)bis(h'_) Chri(h)stum(g') ex(f)ó(gg)ra.(f.) (::)"},{"id":2064,"g":"Antífonas marianas","t":"Sub tuum praesidium","s":"","m":"7","gabc":"(c3) SUB(e') tu(e)um(g') prae(h)sí(i')di(i)um(g') con(h)fú(ij)gi(j)mus,(i.) *(,) san(i)cta(i) De(h')i(f) Gé(h')ni(h)trix :(g.) (;) no(e')stras(e) de(g')pre(h)ca(i')ti(h)ó(i_[uh:l]j)nes(i.) (,) ne(j) de(i)spí(h')ci(f)as(g_[uh:l]h) in(ih) ne(f)ces(g')si(f)tá(e')ti(e)bus :(e.) (:) sed(f) a(d') per(f)í(h')cu(g)lis(f) cun(hi)ctis(i.) (,) lí(i)be(i)ra(h') nos(h) sem(iji)per,(hg/hih.) (;) Vir(f')go(e) glo(f')ri(h)ó(hi)sa(h_g) (,) et(fe) be(f!gwh_f)ne(g_[oh:h]f)dí(e.)cta.(e.) (::)"},{"id":4121,"g":"Oficio divino","t":"Deus in adiutorium","s":"apertura de las Horas","m":"","gabc":"(c3)DE(h)us,(h) (,)in(h) ad(h)iu(h)tó\r\n(hi)ri(h)um(h) me(h)um(h) in(h)tén(h)de.(h) (::)<sp>R/<\/sp>. Dó(h)mi(h)ne,(h) (,) ad(h) ad(h)iu(h)ván(h)dum(h) me(h) fes(h)tí(h)na.(h) (:) Gló(h)ri(h)a(h) Pa(h)tri,(h) et(h) Fí(h)li(h)o,(h) (,) et(h) Spi(h)rí(h)tu(h)i(h) Sanc(h)to.(h) (:)\r\nSi(h)cut(h) e(h)rat(h) in(h) prin(h)cí(h)pi(h)o,(h) et(h) nunc,(h) et(h) \r\nsem(h)per,(h) (,) et(h) in(h) s<sp>'ae<\/sp>(h)cu(h)la(h) † sæ(h)cu(h)ló(h)rum.(h) \r\nAm(h)en.(h) (;)Al(h)le(hi)lú(h)ia.(h) (::z-)\r\n<i>In Quadr.<\/i> †() sæ(h)cu(h)ló(h)rum.(hi)  Am(h)en.(h) (::)\r\n"},{"id":1843,"g":"Oficio divino","t":"Te lucis ante terminum","s":"himno de Completas","m":"8","gabc":"(c4) TE(g) lu(i')cis(h) an(j)te(j) tér(j')mi(i)num,(h) (,) Re(h)rum(j') Cre(j)á(j)tor,(g) pó(h')sci(g)mus,(f.) (;) Ut(h) pro(h') tu(g)a(j) cle(i)mén(h')ti(g)a,(hih') (,) Sis(h) prae(h')sul(g) et(f) cu(g)stó(h')di(g)a.(g.) (::) \r\n2. Pro(g)cul(i') re(h)cé(j)dant(j) só(j')mni(i)a,(h) (,) Et(h) nó(j')cti(j)um(j) phan(g)tás(h')ma(g)ta :(f.) (;) Ho(h)stém(h')que(g) no(j)strum(i) cóm(h')pri(g)me,(hih') (,) Ne(h) pol(h')lu(g)án(f)tur(g) cór(h')po(g)ra.(g.) (::) \r\n3. Prae(g)sta,(i') Pa(h)ter(j) pi(j)ís(j')si(i)me,(h) (,) Pa(h)trí(j')que(j) com(j)par(g) U(h')ni(g)ce,(f.) (;) Cum(h) Spí(h')ri(g)tu(j) Pa(i)rá(h')cli(g)to,(hih') (,) Re(h)gnans(h') per(g) o(f)mne(g) saé(h')cu(g)lum.(g.) (::) \r\nA(ghg)men.(fg..) (::)"},{"id":2924,"g":"Oficio divino","t":"Salva nos, Domine","s":"antífona del Nunc dimittis","m":"3","gabc":"(c4) SAl(g)va(hj) nos,(j) *() Dó(jk)mi(j)ne,(ji) vi(h)gi(i')lán(h)tes,(g.) (;) cu(g)stó(i')di(j) nos(k') dor(j)mi(h')én(j)tes :(i.) (;) ut(i) vi(g')gi(i)lé(k')mus(j) cum(h') Chri(j)sto,(i_[uh:l]j) (,) et(h) re(h)qui(h)e(h)scá(gf)mus(gh) in(gf) pa(e.)ce.(e.) (::) <i>T. P.<\/i> Al(g)le(gf)lú(e.){ia}.(e.) (::) <eu>E(j) u(j) o(j) u(h) a(j) e.<\/eu>(ih..) (::)"},{"id":2923,"g":"Himnos","t":"Veni Creator Spiritus","s":"","m":"8","gabc":"(c3) VE(e[alt:Hic genuflectitur.])ni(f) Cre(e[ll:1]d)á(e)tor(fe) Spí(h')ri(i)tus,(h.) (;) Men(h)tes(e') tu(f)ó(h)rum(ih) ví(i')si(j)ta :(i.) (:) Im(h)ple(ij) su(hg)pér(fe)na(hi) grá(e')ti(f)a(h.) (;) Quae(gh) tu(f) cre(e[ll:1]d)á(f)sti(fgf) pé(e')cto(d)ra.(e.) (::) \r\n2. Qui(e) dí(f)ce(e[ll:1]d)ris(e) Pa(fe)rá(h')cli(i)tus,(h.) (;) Al(h)tís(e')si(f)mi(h) do(ih)num(i') De(j)i,(i.) (:) Fons(h) vi(ij)vus,(hg) i(fe)gnis,(hi) cá(e')ri(f)tas,(h.) (;) Et(gh) spi(f)ri(e[ll:1]d)tá(f)lis(fgf) ún(e')cti(d)o.(e.) (::) \r\n3. Tu(e) se(f)pti(e[ll:1]d)fór(e)mis(fe) mú(h')ne(i)re,(h.) (;) Dí(h)g{<e>i<\/e>}(h)tus(e') pa(f)tér(h)nae(ih) déx(i')te(j)rae,(i.) (:) Tu(h) ri(ij)te(hg) pro(fe)mís(hi)sum(e') Pa(f)tris,(h.) (;) Ser(gh)mó(f)ne(e[ll:1]d) di(f)tans(fgf) gút(e')tu(d)ra.(e.) (::) \r\n4. Ac(e)cén(f)de(e[ll:1]d) lu(e)men(fe) sén(h')si(i)bus,(h.) (;) In(h)fún(e')d{<e>e<\/e>}(f) a(f')mó(h)rem(ih) cór(i')di(j)bus,(i.) (:) In(h)fír(ij)ma(hg) no(fe)stri(hi) cór(e')po(f)ris(h.) (;) Vir(gh)tú(f)te(e[ll:1]d) fir(f)mans(fgf) pér(e')pe(d)ti.(e.) (::) \r\n5. Ho(e)stem(f) re(e[ll:1]d)pél(e)las(fe) lón(h')gi(i)us,(h.) (;) Pa(h)cém(e')que(f) do(h)nes(ih) pró(i')ti(j)nus :(i.) (:) Du(h)ctó(ij)re(hg) sic(fe) te(hi) praé(e')vi(f)o,(h.) (;) Vi(gh)té(f)mus(e[ll:1]d) o(f)mne(fgf) nó(e')xi(d)um.(e.) (::) \r\n6. Per(e) te(f) sci(e[ll:1]d)á(e)mus(fe) da(h') Pa(i)trem,(h.) (;) No(h)scá(e')mus(f) at(h)que(ih) Fí(i')li(j)um,(i.) (:) Te(h)qu{<e>e<\/e>}(i') u(j)tri(hg)ús(fe)que(hi) Spí(e')ri(f)tum(h.) (;) Cre(gh)dá(f)mus(e[ll:1]d) o(f)mni(fgf) tém(e')po(d)re.(e.) (::) \r\n7. De(e)o(f) Pa(e[ll:1]d)tri(e) sit(fe) gló(h')ri(i)a,(h.) (;) Et(h) Fí(e')li(f)o,(h) qu{<e>i<\/e>}(i) a(h) mór(i')tu(j)is(i.) (:) Sur(h)ré(ij)xit,(hg) ac(fe) Pa(hi)rá(e')cli(f)to,(h.) (;) In(gh) sae(f)cu(e[ll:1]d)ló(f)rum(fgf) saé(e')cu(d)la.(e.) (::) A(efe)men.(de..) (::)"},{"id":3020,"g":"Himnos","t":"Adoro te devote","s":"","m":"5","gabc":"(cb3) AD(d)ó(f')ro(h) te(h') de(h)vó(hi)te,(h.) (,) la(g')tens(f) Dé(e')i(d)tas,(d.) (;)\r\nQuae(d') sub(f) his(h') fi(h)gú(hi)ris(h.) (,) ve(g')re(f) lá(e')ti(d)tas :(d.) (:)\r\nTi(h)bi(h) se(ij) cor(k) me(kj)um(h.) (,) to(i')tum(h) súb(g')ji(f)cit,(e.) (;)\r\nQui(f')a(h) te(g') con(f)tém(e[ll:1]d)plans(e.) (,) to(f')tum(d) dé(e')fi(d)cit.(d.) (::) \r\n\r\n2. Vi(d')sus,(f) ta(h')ctus,(h) gu(hi)stus(h.) (,) in(g') te(f) fál(e')li(d)tur,(d.) (;)\r\nSed(d') au(f)dí(h')tu(h) so(hi)lo(h.) (,) tu(g')to(f) cré(e')di(d)tur :(d.) (:)\r\nCre(h)do(h) quid(ij)quid(k) di(kj)xit(h.) (,) De(i')i(h) Fí(g')li(f)us :(e.) (;)\r\nNil(f') hoc(h) ver(g')bo(f) ve(e[ll:1]d)ri(e)tá(f')tis(d) vé(e')ri(d)us.(d.) (::) \r\n\r\n3. In(d') cru(f)ce(h') la(h)té(hi)bat(h.) (,) so(g')la(f) Dé(e')i(d)tas,(d.) (;)\r\nAt(d') hic(f) la(h')tet(h) si(hi)mul(h.) (,) et(g') hu(f)má(e')ni(d)tas :(d.) (:) \r\nAm(h)bo(h) ta(ij)men(k) cre(kj)dens(h.) (,) at(i')que(h) cón(g')fi(f)tens,(e.) (;)\r\nPe(f')to(h) quod(g') pe(f)tí(e[ll:1]d)vit(e.) (,) la(f')tro(d) paé(e')ni(d)tens.(d.) (::) \r\n\r\n4. Pla(d')gas,(f) sic(h')ut(h) Tho(hi)mas,(h.) (,) non(g') in(f)tú(e')e(d)or :(d.) (;)\r\nDe(d')um(f) ta(h')men(h) me(hi)um(h.) (,) te(g') con(f)fí(e')te(d)or :(d.) (:)\r\nFac(h) me(h) ti(ij)bi(k) sem(kj)per(h.) (,) ma(i')gis(h) cré(g')de(f)re,(e.) (;)\r\nIn(f') te(h) spem(g') ha(f)bé(e[ll:1]d)re,(e.) (,) te(f') di(d)lí(e')ge(d)re.(d.) (::) \r\n\r\n5. O(d') me(f)mo(h')ri(h)á(hi)le(h.) (,) mor(g')tis(f) Dó(e')mi(d)ni,(d.) (;)\r\nPa(d')nis(f) vi(h')vus(h) vi(hi)tam(h.) (,) prae(g')stans(f) hó(e')mi(d)ni,(d.) (:)\r\nPrae(h)sta(h) me(ij)ae(k) men(kj)ti(h.) (,) de(i') te(h) ví(g')ve(f)re,(e.) (;)\r\nEt(f') te(h) il(g')li(f) sem(e[ll:1]d)per(e.) (,) dul(f')ce(d) sá(e')pe(d)re.(d.) (::) \r\n\r\n6. Pi(d')e(f) pel(h')li(h)cá(hi)ne,(h.) (,) Je(g')su(f) Dó(e')mi(d)ne,(d.) (;)\r\nMe(d') im(f)mún(h')dum(h) mun(hi)da(h.) (,) tu(g')o(f) sán(e')gui(d)ne,(d.) (:)\r\nCu(h)jus(h) u(ij)na(k) stil(kj)la(h.) (,) sal(i')vum(h) fá(g')ce(f)re(e.) (;)\r\nTo(f')tum(h) mun(g')dum(f) quit(e[ll:1]d) ab(e) o(f')mni(d) scé(e')le(d)re.(d.) (::) \r\n\r\n7. Je(d')su,(f) quem(h') ve(h)lá(hi)tum(h.) (,) nunc(g') a(f)spí(e')ci(d)o,(d.) (;)\r\nO(d')ro,(f) fi(h')at(h) il(hi)lud(h.) (,) quod(g') tam(f) sí(e')ti(d)o :(d.) (:)\r\nUt(h) te(h) re(ij)ve(k)lá(kj)ta(h.) (,) cer(i')nens(h) fá(g')ci(f)e,(e.) (;)\r\nVi(f')su(h) sim(g') be(f)á(e[ll:1]d)tus(e.) (,) tu(f')ae(d) gló(e')ri(d)ae.(d.) (::) \r\n\r\nA(ded)men.(cd..) (::)"},{"id":1310,"g":"Himnos","t":"Pange lingua","s":"","m":"3","gabc":"(c4) PAn(e)ge(e') lin(f)gua(e[ll:1]d) glo(g')ri(g)ó(hj)si(j.) (,) Cór(jk)po(j)ris(j') my(i)sté(h')ri(j)um,(ivHG.) (:) San(g)gui(h')nís(j)que(i') pre(h)ti(g')ó(h)si,(g.) (,) Quem(h') in(i) mun(g')di(g) pré(e')ti(h)um(hd..) (:) Fru(e)ctus(g') ven(g)tris(e') ge(g)ne(h')ró(h)si(g.) (,) Rex(h) ef(i')fú(g)dit(hg) gén(fe)ti(d)um.(e.) (::) \r\n2. No(e)bis(e') da(f)tus,(e[ll:1]d) no(g')bis(g) na(hj)tus(j.) (,) Ex(jk) in(j)tá(j')cta(i) Vír(h')gi(j)ne,(ivHG.) (:) Et(g) in(h') mun(j)do(i') con(h)ver(g')sá(h)tus,(g.) (,) Spar(h')so(i) ver(g')bi(g) sé(e')mi(h)ne,(hd..) (:) Su(e)i(g') mo(g)ras(e') in(g)co(h')lá(h)tus(g.) (,) Mi(h)ro(i') clau(g)sit(hg) ór(fe)di(d)ne.(e.) (::) \r\n3. In(e) su(e')pré(f)mae(e[ll:1]d) no(g')cte(g) coe(hj)nae(j.) (,) Re(jk)cúm(j)bens(j') cum(i) frá(h')tri(j)bus,(ivHG.) (:) Ob(g)ser(h')vá(j)ta(i') le(h)ge(g') ple(h)ne(g.) (,) Ci(h')bis(i) in(g') le(g)gá(e')li(h)bus,(hd..) (:) Ci(e)bum(g') tur(g)bae(e') du(g)o(h')dé(h)nae(g.) (,) Se(h) dat(i') su(g)is(hg) má(fe)ni(d)bus.(e.) (::) \r\n4. Ver(e)bum(e') ca(f)ro,(e[ll:1]d) pa(g')nem(g) ve(hj)rum(j.) (,) Ver(jk)bo(j) car(j')nem(i) éf(h')fi(j)cit :(ivHG.) (:) Fit(g)que(h') san(j)guis(i') Chri(h)sti(g') me(h)rum,(g.) (,) Et(h') si(i) sen(g')sus(g) dé(e')fi(h)cit,(hd..) (:) Ad(e) fir(g')mán(g)dum(e') cor(g) sin(h')cé(h)rum(g.) (,) So(h)la(i') fi(g)des(hg) súf(fe)fi(d)cit.(e.) (::) \r\n* 5. Tan(e)tum(e') er(f)go(e[ll:1]d) Sa(g')cra(g)mén(hj)tum(j.) (,) Ve(jk)ne(j)ré(j')mur(i) cér(h')nu(j)i :(ivHG.) (:) Et(g) an(h')tí(j)quum(i') do(h)cu(g')mén(h)tum(g.) (,) No(h')vo(i) ce(g')dat(g) rí(e')tu(h)i :(hd..) (:) Prae(e)stet(g') fi(g)des(e') sup(g)ple(h')mén(h)tum(g.) (,) Sén(h)su(i')um(g) de(hg)fé(fe)ctu(d)i.(e.) (::) \r\n6. Ge(e)ni(e')tó(f)ri,(e[ll:1]d) Ge(g')ni(g)tó(hj)que(j.) (,) Laus(jk) et(j) ju(j')bi(i)lá(h')ti(j)o,(ivHG.) (:) Sa(g)lus,(h') ho(j)nor,(i') vir(h)tus(g') quo(h)que(g.) (,) Sit(h') et(i) be(g')ne(g)dí(e')cti(h)o :(hd..) (:) Pro(e)ce(g')dén(g)ti(e') ab(g) u(h')tró(h)que(g.) (,) Com(h)par(i') sit(g) lau(hg)dá(fe)ti(d)o.(e.) (::) \r\nA(efe)men.(de..) (::)"},{"id":2176,"g":"Himnos","t":"Tantum ergo","s":"","m":"3","gabc":"(c4) TAn(e)tum(e') er(f)go(e[ll:1]d) Sa(g')cra(g)mén(hj)tum(j.) (,)\r\nVe(jk)ne(j)ré(j')mur(i) cér(h')nu(j)i :(ivHG.) (:)\r\nEt(g) an(h')tí(j)quum(i') do(h)cu(g')mén(h)tum(g.) (,)\r\nNo(h')vo(i) ce(g')dat(g) rí(e')tu(h)i :(hd..) (:)\r\nPrae(e)stet(g') fi(g)des(e') sup(g)ple(h')mén(h)tum(g.) (,)\r\nSén(h)su(i')um(g) de(hg)fé(fe)ctu(d)i.(e.) (::)\r\n2. Ge(e)ni(e')tó(f)ri,(e[ll:1]d) Ge(g')ni(g)tó(hj)que(j.) (,)\r\nLaus(jk) et(j) ju(j')bi(i)lá(h')ti(j)o,(ivHG.) (:)\r\nSa(g)lus,(h') ho(j)nor,(i') vir(h)tus(g') quo(h)que(g.) (,)\r\nSit(h') et(i) be(g')ne(g)dí(e')cti(h)o :(hd..) (:)\r\nPro(e)ce(g')dén(g)ti(e') ab(g) u(h')tró(h)que(g.) (,)\r\nCom(h)par(i') sit(g) lau(hg)dá(fe)ti(d)o.(e.) (::) A(efe)men.(de..) (::)"},{"id":3034,"g":"Himnos","t":"O salutaris Hostia","s":"","m":"8","gabc":"(c4) O(g) sa(gh!jvIH)lu(gf)tá(hg)ris(hih) Hó(g')sti(f)a,(g.) (;)\r\nQuae(g) cae(i')li(j) pan(k)dis(ji) ó(hg)sti(h)um,(j.) (:)\r\nBel(j)la(h') pre(j)munt(g) ho(gh)stí(hg)li(f)a,(g.) (;)\r\nDa(f) ro(hg)bur,(hj) fer(ji) au(hg)xí(e')li(f)um.(g.) (::) \r\n2. U(g)ni(gh!jvIH) tri(gf)nó(hg)que(hih) Dó(g')mi(f)no(g.) (;)\r\nSit(g) sem(i')pi(j)tér(k)na(ji) gló(hg)ri(h)a :(j.) (:)\r\nQui(j) vi(h')tam(j) si(g)ne(gh) tér(hg)mi(f)no(g.) (;)\r\nNo(f)bis(hg) do(hj)net(ji) in(hg) pá(e')tri(f)a.(g.) (::) \r\nA(ghg)men.(fg..) (::)"},{"id":3039,"g":"Himnos","t":"Puer natus in Bethlehem","s":"Navidad","m":"1","gabc":"(c4) PU(d)er(f') na(f)tus(e') in(f) Béth(g')le(f)hem,(e') al(d)le(f')lú(e){ia} :(d.) (;)\r\nUn(d)de(f') gau(g)det(h') Je(g)rú(h')sa(g)lem,(f.) (;)\r\nal(f)le(f')lú(f){ia},(f') al(h)le(g')lú(f){ia}.(e.) (::)\r\n<sp>R/<\/sp>. In(d) cor(f')dis(g) jú(h')bi(ixi)lo(j.) (,)\r\nChri(j)stum(f') na(f)tum(f') ad(h)o(g')ré(f)mus,(e.) (;)\r\nCum(d) no(f')vo(f) cán(e')ti(e)co.(d.) (::)"},{"id":1013,"g":"Tiempos litúrgicos","t":"Ubi caritas","s":"Jueves Santo","m":"6","gabc":"(c4) U(f)bi(f) cá(gh)ri(hg)tas(h) et(ixi) a(hg)mor,(h_g) (,) De(f)us(f) i(f)bi(g) est.(g.) (::) \r\n\r\n<sp>V/<\/sp>. Con(f)gre(f)gá(gh)vit(hg) nos(h) in(ixi) u(hg)num(h_g) (,) Chri(f)sti(f) a(g)mor.(g.) (::) \r\n<sp>V/<\/sp>. Ex(f)sul(f)té(gh)mus,(hg) et(h) in(ixi) i(hg)pso(h_g) (,) ju(f)cun(f)dé(g)mur.(g.) (::) \r\n<sp>V/<\/sp>. Ti(f)me(g)á(f)mus,(gh) et(h) a(f)mé(gf)mus(d_c) De(g)um(h) vi(g)vum.(f.) (::) \r\n<sp>V/<\/sp>. Et(f) ex(g) cor(f)de(gh) di(h)li(f)gá(gf)mus(d_c) nos(g) sin(ghg)cé(fdf)ro.(f.) (::) \r\n(Z-) \r\n\r\n<i>Ant.<\/i>() U(f)bi(f) cá(gh)ri(hg)tas(h) et(ixi) a(hg)mor,(h_g) (,) De(f)us(f) i(f)bi(g) est.(g.) (::) \r\n\r\n<sp>V/<\/sp>. Si(f)mul(f) er(gh)go(hg) cum(h) in(ixi) u(hg)num(h_g) (,) con(f)gre(f)gá(g)mur :(g.) (::) \r\n<sp>V/<\/sp>. Ne(f) nos(f) men(gh)te(hg) di(h)vi(ixi)dá(hg)mur,(h_g) (,) ca(f)ve(f)á(g)mus.(g.) (::) \r\n<sp>V/<\/sp>. Ces(f)sent(g) júr(f)gi(gh)a(h) ma(f)lí(gf)gna,(d_c) ces(g)sent(h) li(g)tes.(f.) (::) \r\n<sp>V/<\/sp>. Et(f) in(g) mé(f)di(gh)o(h) no(f)stri(gf) sit(d_c) Chri(g)stus(ghg) De(fdf)us.(f.) (::) \r\n(Z-) \r\n\r\n<i>Ant.<\/i>() U(f)bi(f) cá(gh)ri(hg)tas(h) et(ixi) a(hg)mor,(h_g) (,) De(f)us(f) i(f)bi(g) est.(g.) (::) \r\n\r\n<sp>V/<\/sp>. Si(f)mul(f) quo(gh)que(hg) cum(h) be(ixi)á(hg)tis(h_g) (,) vi(f)de(f)á(g)mus.(g.) (::) \r\n<sp>V/<\/sp>. Glo(f)ri(f)án(gh)ter(hg) vul(h)tum(ixi) tu(hg)um,(h_g) (,) Chri(f)ste(f) De(g)us :(g.) (::) \r\n<sp>V/<\/sp>. Gáu(f)di(g)um,(f) quod(gh) est(h) im(f)mén(gf)sum,(d_c) at(g)que(h) pro(g)bum.(f.) (::) \r\n<sp>V/<\/sp>. Saé(f)cu(g)la(f) per(gh) in(h)fi(f)ní(gf)ta(d_c) sae(g)cu(ghg)ló(fdf)rum.(f.) (::) \r\n\r\nA(fgf)men.(ef..) (::)"},{"id":1862,"g":"Tiempos litúrgicos","t":"Christus factus est","s":"Semana Santa","m":"5","gabc":"(c4) CHri(ffg)stus(f.) *(,) fa(fg)ctus(f) est(f') pro(f) no(ghF'ED.g_[oh:h]e/fg)bis(f.) (;) ob(f)é(hf/gh!jj/kjk)di(jij)ens(h_g) (,) us(h!jjh)que(f.) ad(ixfiH'Gh) mor(f_[oh:h]g_[oh:h]f_[oh:h])tem.(f.) (::) <sc>Mor<\/sc>(ixf!hhi)<sc>tem<\/sc>(g) au(gjj)tem(ixj.h!iw!jvIG'hw!ivHG) cru(fv.ff)cis.(f_c) (,) (fg!hvGF.e!g'h//fhg/hggf.0) (z0::c3) <sc>Pro<\/sc>(d)<sc>pter<\/sc>(d) quod(d) et(fe~) De(eh)us(h.) (,) ex(h)al(h)tá(h)vit(h) il(h)lum,(ihhe./h_[oh:h]i_[oh:h]h_[oh:h]/ihhe.) (,) (hi!kv//lvKI'jvHF.1) (,) (h_g/ijh'___ jvIH'jvIH'//hvGF.) (:) et(f) de(f!h'i)dit(i) il(i)li(ih/jkihhf.) (,) no(hf/hhh)men,(h.f!gwh!iv.hi/jhh/iih.0) (;) quod(d) est(d) su(d)per(d) o(dfE'D)mne(ef) no(fhG'Fhhh)men.(hhf.) (,) (gxg_[oh:h]fgvED.fgED.fehv.hhhff//dfe/fee[ll:1]d.0) (::)"},{"id":3021,"g":"Tiempos litúrgicos","t":"Attende Domine","s":"Cuaresma","m":"5","gabc":"(c4) AT(c)tén(e')de(g) Dó(g')mi(g)ne,(g.) et(j') mi(i)se(g')ré(h)re,(g.) (;) qui(j)a(g') pec(d)cá(f')vi(g)mus(e) ti(e[ll:1]d)bi.(c.) (::) \r\n() <i>Chorus repetit<\/i>( ) Atténde.() (Z-)\r\n\r\n1. Ad(e') te(e) Rex(c') sum(d)me,(d_e) ó(h')mni(h)um(g') Red(h)ém(fe)ptor,(e.) (;) \r\nó(g')cu(g)los(g') no(g)stros(e.) sub(f')le(g)vá(h')mus(g) flen(fe)tes :(d.) (;) \r\nex(g')áu(h)di,(i') Chri(j)ste,(g.) sup(g')pli(d)cán(f')tum(e) pre(e[ll:1]d)ces.(c.) (::) \r\n<sp>R/<\/sp>. At(c)tén(e')de(g) Dó(g')mi(g)ne.(g.) (::) ( Z-)\r\n\r\n2. Déx(e')te(e)ra(c') Pa(d)tris,(d_e) la(h')pis(h) an(g')gu(h)lá(fe)ris,(e.) (;)\r\nvi(g')a(g) sa(g')lú(g)tis,(e.) já(f')nu(g)a(h') cae(g)lé(fe)stis,(d.) (;)\r\náb(g')lu(h)e(i') no(j)stri(g.) má(g')cu(d)las(f') de(e)lí(e[ll:1]d)cti.(c.) (::) \r\n<sp>R/<\/sp>. Atténde.( Z-)\r\n\r\n3. Ro(e')gá(e)mus,(c') De(d)us,(d_e) tu(h')am(h) ma(g')je(h)stá(fe)tem :(e.) (;)\r\náu(g')ri(g)bus(g') sa(g)cris(e.) gé(f')mi(g)tus(h') ex(g)áu(fe)di :(d.) (;)\r\ncrí(g')mi(h)na(i') no(j)stra(g.) plá(g')ci(d)dus(f') in(e)dúl(e[ll:1]d)ge.(c.) (::) \r\n<sp>R/<\/sp>. Atténde.( Z-)\r\n\r\n4. Ti(e')bi(e) fa(c')té(d)mur(d_e) crí(h')mi(h)na(g') ad(h)mís(fe)sa :(e.) (;)\r\ncon(g')trí(g)to(g') cor(g)de(e.) pán(f')di(g)mus(h') oc(g)cúl(fe)ta :(d.) (;)\r\ntu(g')a,(h) Red(i')ém(j)ptor,(g.) pí(g')e(d)tas(f') i(e)gnó(e[ll:1]d)scat.(c.) (::) \r\n<sp>R/<\/sp>. Atténde.( Z-)\r\n\r\n5. In(e')no(e)cens(c') ca(d)ptus,(d_e) nec(h') re(h)pú(g')gnans(h) du(fe)ctus,(e.) (;)\r\nté(g')sti(g)bus(g') fal(g)sis(e.) pro(f') ím(g)pi(g)is(h') da(g)mná(fe)tus :(d.) (;)\r\nquos(g') red(h)e(i')mí(j)sti,(g.) tu(g') con(d)sér(f')va,(e) Chri(e[ll:1]d)ste.(c.) (::)"},{"id":2719,"g":"Tiempos litúrgicos","t":"Rorate caeli","s":"estribillo, Adviento","m":"1","gabc":"(c4) RO(f)rá(gh)te(h.) cae(k')li(j) dé(ixji)su(h)per,(hg..) (;) et(h) nu(ixi')bes(h) plu(gf)ant(e) ju(fe)stum.(d.) (::) (Z-) \n(c4) 1. Ne(f) i(g)ra(h)scá(hg)ris(h) Dó(ixhi)mi(h)ne,(h.) (,) ne(h) ul(h)tra(h) me(h)mí(h)ne(h)ris(h) in(g)i(ixi)qui(h)tá(hg)tis :(f.) (:) ec(h)ce(ixi) cí(j)vi(j)tas(j) San(j)cti(j'_) fa(j)cta(j) est(j) de(j)sér(j)ta :(j.) (,) Si(j)on(j) de(j)sér(jk)ta(j) fa(ixji)cta(h) est :(h.) (;) Je(f)rú(gh)sa(h)lem(h.) de(ixgi)so(h)lá(hg)ta(f) est :(f.) (:) do(h)mus(h) san(h)cti(h)fi(h)ca(h)ti(h)ó(h)nis(h) tu(h)ae(h'_) et(h) gló(h)ri(g)ae(j) tu(ixji)ae,(h.) (;) u(f)bi(gh) lau(h)da(h)vé(ixhi)runt(h) te(h.) pa(gf)tres(e) no(fe)stri.(d.) (::) (Z-) \n(c4) 2. Pec(f)cá(gh)vi(h)mus,(h.) et(h) fa(h)cti(h) su(h)mus(h) tam(h)quam(g') im(h)mún(ixhi)dus(h) nos,(h.) (,) et(h') ce(g)cí(f')di(e)mus(d.) (;) qua(h)si(h) fó(h)li(h)um(g) u(ixi)ni(h)vér(hg)si :(f.) (:) et(h) in(ixi)i(j)qui(j)tá(j)tes(j) no(j)strae(j'_) qua(j)si(j) ven(j)tus(j) ab(k)stu(j)lé(ixji)runt(h) nos :(h.) (;) abs(f)con(gh)dí(h)sti(h) fá(h)ci(h)em(h) tu(h)am(h.) a(f) no(g)bis,(fe..) (:) et(f) al(gh)li(h)sí(h)sti(h) nos(h'_) in(h) ma(h)nu(h) in(h)i(ixhi)qui(h)tá(hvGF')tis(e) no(fe)strae.(d.) (::) (Z-) \n(c4) 3. Vi(f)de(gh) Dó(h)mi(h)ne,(h'_) af(h)fli(h)cti(h)ó(h)nem(h) pó(h)pu(g)li(j) tu(ixji)i,(h.) (;) et(h) mit(hk)te(j.) quem(ixi) mis(h)sú(hg)rus(f) es :(f.) (:) e(h)mít(ixi)te(j) A(j)gnum(j'_) do(j)mi(j)na(j)tó(jk)rem(j) ter(ixji)rae,(h.) (;) de(h) Pe(h)tra(h) de(h)sér(h)ti(h'_) ad(h) mon(h')tem(h) fí(ixgi)li(h)ae(h) Si(hg)on :(f.) (:) ut(f) áu(gh)fe(h)rat(h') i(h)pse(h'_) ju(h)gum(h') ca(h)pti(ixhi)vi(h)tá(hvGF')tis(e) no(fe)strae.(d.) (::) \r\n(Z-) \n(c4) 4. Con(f)so(g)lá(h')mi(h)ni,(h.) con(f)so(g)lá(h')mi(h)ni,(h.) pó(h)pu(g)le(j) me(ixji)us :(h.) (;) ci(h')to(h) vé(k')ni(j)et(j.) sa(ixi)lus(h) tu(hg)a :(f.) (:) qua(h)re(ixi) moe(j)ró(j)re(jk) con(j)sú(ixji)me(h)ris,(h.) (;) qui(h)a(h) in(h)no(h)vá(h)vit(h) te(gf) do(ixfi)lor?(h.) (:) Sal(k)vá(ixji)bo(h) te,(h'_) (,) no(h)li(g') ti(h)mé(fg)re,(fe..) (:) e(f)go(gh) e(h)nim(h'_) sum(h) Dó(k')mi(j)nus(j') De(ixi)us(h) tu(hg)us,(f.) (;) San(h)ctus(h) Is(ixhi)ra(h)el,(h'_) Red(g)ém(gf)ptor(e) tu(fe)us.(d.) (::) (Z-) "},{"id":1086,"g":"Tiempos litúrgicos","t":"Victimae paschali laudes","s":"secuencia de Pascua","m":"1","gabc":"(c4) VI(d)cti(c)mae(d) pa(f)schá(g)li(f) lau(e)des(d.) *(,) ím(h)mo(g)lent(e) Chri(g)sti(f)á(e)ni.(d.) (::) A(h)gnus(j) red(k)é(h)mit(g) o(h)ves :(h.) (;) Chri(h)stus(g) ín(h)no(g)cens(f) Pa(e)tri(d.) (,) re(f)con(g)ci(d)li(e)á(d)vit(c.) pec(e)ca(f)tó(e)res.(d.) (::) Mors(h) et(j) vi(k)ta(h) du(g)él(h)lo(h.) (,) con(h)fli(g)xé(h)re(g) mi(f)rán(e)do :(d.) (;) dux(f) vi(g)tae(d) mór(e)tu(d)us,(c.) re(e)gnat(f) vi(e)vus.(d.) (::) Dic(a) no(c)bis(d) Ma(f)rí(g)a,(e_[oh:h][ll:1]d) (,) quid(c) vi(f)dí(e)sti(d) in(e) vi(c)a?(d.) (::) Se(f)púl(h)crum(g) Chri(h)sti(f) vi(g)vén(fe~)tis,(d.) (;) et(d) gló(g)ri(f)am(g) vi(h)di(g) re(f)sur(g)gén(fe~)tis :(d.) (::) An(a)gé(c)li(d)cos(f) te(g)stes,(e_[oh:h][ll:1]d) (,) su(c)dá(f)ri(e)um,(d) et(e) ve(c)stes.(d.) (::) Sur(f)ré(h)xit(g) Chri(h)stus(f) spes(g) me(fe)a :(d.) (;) prae(d)cé(g)det(f) su(g)os(h) in(g) Ga(f)li(g)laé(fe)am.(d.) (::) Sci(h)mus(j) Chri(k)stum(h) sur(h)re(g)xís(h)se(h.) (,) a(h) mór(j)tu(g)is(f) ve(e)re :(d.) (;) tu(c) no(f)bis,(e) vi(g)ctor(h) Rex,(h.) (,) mi(f)se(g)ré(fe)re.(d.) (::) A(ded)men.(cd..) (,) Al(c)le(f)lú(e[ll:1]d~){ia}.(d.) (::)"},{"id":68,"g":"Tiempos litúrgicos","t":"Veni Sancte Spiritus","s":"secuencia de Pentecostés","m":"1","gabc":"(c4) VE(c)ni(d) San(e)cte(f) Spí(e[ll:1]d)ri(c)tus,(d.) (;) Et(f) e(g)mít(h)te(ixi) caé(hvGF')li(g)tus(h.) (;) Lu(c)cis(d) tu(f)ae(g) rá(fvED')di(c)um.(d.) (::) \r\nVe(c)ni(d) pa(e)ter(f) páu(e[ll:1]d)pe(c)rum,(d.) (;) Ve(f)ni(g) da(h)tor(ixi) mú(hvGF')ne(g)rum,(h.) (;) Ve(c)ni(d) lu(f)men(g) cór(fvED')di(c)um.(d.) (::) \r\nCon(h)so(j)lá(k)tor(k) ó(ji)pti(j)me,(k.) (;) Dul(j)cis(h) ho(ji)spes(g) á(fe)ni(d)mae,(c.) (;) Dul(g)ce(f) re(gh)fri(g)gé(fvED')ri(c)um.(d.) (::) \r\nIn(h) la(j)bó(k)re(k) ré(ji)qui(j)es,(k.) (;) In(j) ae(h)stu(ji) tem(g)pé(fe)ri(d)es,(c.) (;) In(g) fle(f)tu(gh) so(g)lá(fvED')ti(c)um.(d.) (::) \r\nO(k) lux(k) be(ji)a(j)tís(kj)si(i)ma,(h.) (;) Re(f)ple(d) cor(c)dis(d) ín(f)ti(g)ma(f.) (;) Tu(gh)ó(ixi)rum(h) fi(g)dé(fvED')li(c)um.(d.) (::) \r\nSi(k)ne(k) tu(ji)o(j) nú(kj)mi(i)ne,(h.) (;) Ni(f)hil(d) est(c) in(d) hó(f)mi(g)ne,(f.) (;) Ni(gh)hil(ixi) est(h) in(g)nó(fvED')xi(c)um.(d.) (::) \r\nLa(h)va(j) quod(ih) est(i) sór(ji)di(h)dum,(g.) (;) Ri(h)ga(h) quod(fe) est(f) á(gf)ri(e)dum,(d.) (;) Sa(e)na(g) quod(h) est(g) sáu(j)ci(i)um.(h.) (::) \r\nFle(h)cte(j) quod(ih) est(i) rí(ji)gi(h)dum,(g.) (;) Fo(h)ve(h) quod(fe) est(f) frí(gf)gi(e)dum,(d.) (;) Re(e)ge(g) quod(h) est(g) dé(j)vi(i)um.(h.) (::) \r\nDa(k) tu(k)is(g) fi(h)dé(j)li(i)bus,(h.) (;) In(h) te(ixi) con(hg)fi(h)dén(f)ti(g)bus,(f.) (;) Sa(e)crum(g) se(h)pte(d)ná(f)ri(e)um.(d.) (::) \r\nDa(k) vir(k)tú(g)tis(h) mé(j)ri(i)tum,(h.) (;) Da(h) sa(ixi)lú(hg)tis(h) éx(f)i(g)tum,(f.) (;) Da(e) per(g)én(h)ne(d) gáu(f)di(e)um.(d.) (::) \r\n\r\nA(ded)men.(cd..) (,) Al(c)le(f)lú(e[ll:1]d~){ia}.(d.) (::)"},{"id":545,"g":"Misa","t":"Kyrie XVI","s":"ferial","m":"3","gabc":"(c4) KY(g)ri(hi)e(ii) *() e(g)lé(h_)i(i)son.(i.) <i>iij.<\/i>(::)\r\nChri(k)ste(ij) e(h)lé(h_)i(i)son.(i.) <i>iij.<\/i>(::)\r\nKý(g)ri(hi)e(ii) e(g)lé(h_)i(i)son.(i.) <i>ij.<\/i>(::)\r\nKý(g)ri(hi)e(ii) *() e(g)lé(hj)i(h)son.(ighvGFE.) (::)"},{"id":517,"g":"Misa","t":"In paradisum","s":"exequias","m":"7","gabc":"(c3) IN(e) pa(g')ra(h)dí(i'_[oh:h])sum(i_[oh:h]) *(,) de(i)dú(j')cant(i) te(h') An(g)ge(hi)li :(i.) (;) in(f') tu(h)o(h') ad(h)vén(h_i)tu(h.) (,) sus(g_[uh:l]h)cí(i')pi(h)ant(g) te(f') Már(e)ty(fh)res,(hg..) (;) et(g) per(h)dú(i')cant(i) te(i'_[oh:h]) (,) in(i) ci(i')vi(i)tá(j')tem(i) san(hhi~)ctam(i_[oh:h]f) Je(g_[oh:h]f)rú(g')sa(e)lem.(e.) (::) Cho(e_[uh:l]h)rus(f) An(fe)ge(d)ló(e_[uh:l]f)rum(e.) (,) te(g_[uh:l]h) sus(iv_[oh:h]HF)cí(h')pi(h)at,(g.) (;) et(g) cum(h) Lá(i_[uh:l]j)za(h)ro(f'_) quon(h)dam(ge~) páu(f')pe(e)re(d.) (;) ae(d)tér(fe~)nam(e.f!gw!hv_GF) há(e)be(f)as(fg) ré(e')qui(e)em.(e.) (::)"},{"id":241,"g":"Misa","t":"Lux aeterna","s":"comunión de difuntos","m":"8","gabc":"(c4) LUX(h) ae(gf)tér(gh)na(g.) (,) * lú(h)ce(j)at(i) e(j)is,(h) Dó(g)mi(fg)ne :(g.) (:) * Cum(h) san(j)ctis(i) tu(j)is(h) in(i) ae(j)tér(h)num,(ghg.) (,) qui(e)a(f) pi(gh)us(h) es.(g.) (::) <sp>V/<\/sp>. Ré(g)qui(h)em(j) ae(j)tér(j)nam(j) do(j)na(j) e(j)is(k) Dó(k)mi(j)ne,(j.) (;) et(h) lux(j) per(j)pé(j)tu(j)a(j) lú(j)ce(i)at(j) e(h)is.(g.) (::) * Cum(h) san(j)ctis(i) tu(j)is(h) in(i) ae(j)tér(h)num,(ghg.) (,) qui(e)a(f) pi(gh)us(h) es.(g.) (::)"}];
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('organista.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('organista.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const PART = { an: 'Antífona', hy: 'Himno', in: 'Introito', gr: 'Gradual', al: 'Aleluya', tr: 'Tracto', of: 'Ofertorio', co: 'Comunión', ky: 'Kyrie', gl: 'Gloria', cr: 'Credo', sa: 'Sanctus', ag: 'Agnus Dei', se: 'Secuencia', re: 'Responsorio', rb: 'Responsorio breve', va: 'Varios', ps: 'Salmo', or: 'Ordinario', ca: 'Cántico', im: 'Improperios', pr: 'Prefacio', tp: 'Tropo', su: 'Sufragio', pa: 'Pasión', rh: 'Rima' };
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const VOICE_CENTER = { low: 50, mid: 53, high: 56, fem: 65 };
+
+/* ============ registros ============ */
+const STOPS = [
+  { id: 'sub16', n: 'Subbajo', f: "16'", d: 'P', w: 'stopped', s: -12, l: 1.0 },
+  { id: 'bajo8', n: 'Bajo de flauta', f: "8'", d: 'P', w: 'flute', s: 0, l: 0.5 },
+  { id: 'violon8', n: 'Violón', f: "8'", d: 'P', w: 'string', s: 0, l: 0.3, atk: 0.1 },
+  { id: 'bord8', n: 'Bordón', f: "8'", d: 'I', w: 'stopped', s: 0, l: 0.85, chiff: 0.5 },
+  { id: 'salic8', n: 'Salicional', f: "8'", d: 'I', w: 'string', s: 0, l: 0.34, atk: 0.12 },
+  { id: 'cel8', n: 'Voz celeste', f: "8'", d: 'I', w: 'string', s: 0, l: 0.3, atk: 0.14, det: 7 },
+  { id: 'princ8', n: 'Principal', f: "8'", d: 'I', w: 'principal', s: 0, l: 0.62, chiff: 0.35, spit: 0.35 },
+  { id: 'fl4', n: 'Flauta', f: "4'", d: 'I', w: 'flute', s: 12, l: 0.36, chiff: 0.6 },
+  { id: 'oct4', n: 'Octava', f: "4'", d: 'I', w: 'principal', s: 12, l: 0.34, spit: 0.25 },
+  { id: 'quin2', n: 'Quincena', f: "2'", d: 'I', w: 'principal', s: 24, l: 0.2 },
+  { id: 'chim8', n: 'Flauta chimenea', f: "8'", d: 'II', w: 'chimney', s: 0, l: 0.95, chiff: 0.6 },
+  { id: 'oboe8', n: 'Oboe', f: "8'", d: 'II', w: 'oboe', s: 0, l: 0.5, atk: 0.025, red: 1 },
+  { id: 'nas', n: 'Nasardo', f: "2⅔'", d: 'II', w: 'flute', s: 19, l: 0.26 },
+  { id: 'flt2', n: 'Flautín', f: "2'", d: 'II', w: 'flute', s: 24, l: 0.22 },
+  { id: 'trem', n: 'Trémolo', f: '', d: 'II', trem: 1, red: 1 },
+];
+const STOP = Object.fromEntries(STOPS.map(s => [s.id, s]));
+const COMBOS = [
+  { n: 'Recogido', s: ['sub16', 'bord8', 'salic8', 'chim8'] },
+  { n: 'Ordinario', s: ['sub16', 'bajo8', 'bord8', 'princ8', 'chim8'] },
+  { n: 'Penitencial', s: ['sub16', 'bord8', 'salic8', 'cel8', 'chim8', 'trem'] },
+  { n: 'Solemne', s: ['sub16', 'bajo8', 'violon8', 'bord8', 'princ8', 'fl4', 'oct4', 'quin2', 'chim8', 'nas'] },
+  { n: 'Solo de oboe', s: ['sub16', 'bord8', 'salic8', 'oboe8'] },
+];
+
+/* ============ ajustes ============ */
+const DEF = { acc: 'chords', stops: COMBOS[1].s.slice(), room: 'parroquia', swell: 80, accVol: 70, melVol: 60, rev: 50, voice: 'mid', tr: 0, showch: false, tempo: 150, phrase: false, intro: false, loop: false, human: 60, gloss: true, breath: 55 };
+const S = Object.assign({}, DEF, store.get('settings2', {}));
+if (!Array.isArray(S.stops)) S.stops = DEF.stops.slice();
+S.stops = S.stops.filter(id => STOP[id]);
+const save = () => store.set('settings2', S);
+
+/* ============ órgano ============ */
+const organ = {
+  ctx: null,
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const C = window.AudioContext || window.webkitAudioContext;
+    const ctx = this.ctx = new C({ latencyHint: 'interactive' });
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 2.5; comp.attack.value = 0.02; comp.release.value = 0.4;
+    comp.connect(ctx.destination);
+    this.master = ctx.createGain(); this.master.gain.value = 0.85;
+    this.dry = ctx.createGain(); this.wet = ctx.createGain();
+    this.conv = ctx.createConvolver();
+    this.master.connect(this.dry); this.dry.connect(comp);
+    this.master.connect(this.conv); this.conv.connect(this.wet); this.wet.connect(comp);
+    this.room(S.room);
+    // tremolo compartido para los manuales
+    this.windDepth = ctx.createGain(); this.windDepth.gain.value = 0;
+    for (const [f, a2] of [[0.37, 1], [0.13, 0.7], [1.9, 0.25]]) { const w = ctx.createOscillator(); w.frequency.value = f; const g2 = ctx.createGain(); g2.gain.value = a2; w.connect(g2); g2.connect(this.windDepth); w.start(); }
+    this.lfo = ctx.createOscillator(); this.lfo.frequency.value = 5.6;
+    this.lfoDepth = ctx.createGain(); this.lfoDepth.gain.value = 0;
+    this.lfo.connect(this.lfoDepth); this.lfo.start();
+    this.div = {};
+    for (const d of ['P', 'I', 'II']) {
+      const inp = ctx.createGain();
+      const lvl = ctx.createGain();
+      if (d === 'P') { inp.connect(lvl); }
+      else {
+        const sw = ctx.createBiquadFilter(); sw.type = 'lowpass'; sw.Q.value = 0.5;
+        const swg = ctx.createGain();
+        const tr = ctx.createGain(); tr.gain.value = 1; this.lfoDepth.connect(tr.gain);
+        inp.connect(sw); sw.connect(swg); swg.connect(tr); tr.connect(lvl);
+        this.div[d + 'sw'] = sw; this.div[d + 'swg'] = swg;
+      }
+      lvl.connect(this.master);
+      this.div[d] = inp; this.div[d + 'lvl'] = lvl;
+    }
+    const mk = h => ctx.createPeriodicWave(new Float32Array(h.length), new Float32Array(h));
+    this.waves = {
+      principal: mk([0, 1, 0.62, 0.36, 0.26, 0.15, 0.12, 0.075, 0.06, 0.04, 0.03, 0.022, 0.016, 0.012, 0.009]),
+      stopped: mk([0, 1, 0.035, 0.3, 0.02, 0.09, 0.01, 0.035, 0.005, 0.012]),
+      flute: mk([0, 1, 0.2, 0.07, 0.035, 0.015, 0.008]),
+      chimney: mk([0, 1, 0.09, 0.2, 0.03, 0.06, 0.01, 0.015]),
+      string: mk([0, 1, 0.72, 0.58, 0.47, 0.4, 0.34, 0.29, 0.25, 0.22, 0.19, 0.16, 0.14, 0.12, 0.1, 0.09, 0.08, 0.07, 0.06, 0.05, 0.045, 0.04]),
+      oboe: mk([0, 0.45, 0.85, 1, 0.75, 0.55, 0.42, 0.32, 0.26, 0.2, 0.15, 0.11, 0.08, 0.06, 0.045, 0.03]),
+    };
+    const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    this.noise = nb;
+    this.levels();
+  },
+  room(kind) {
+    if (!this.ctx) return;
+    const P = { capilla: [1.7, 0.008, 0.5], parroquia: [3.1, 0.016, 0.62], catedral: [5.6, 0.03, 0.75] }[kind] || [3.1, 0.016, 0.62];
+    const [sec, pre, damp] = P;
+    const sr = this.ctx.sampleRate, len = Math.floor(sr * (sec + pre + 0.1));
+    const b = this.ctx.createBuffer(2, len, sr);
+    for (let c = 0; c < 2; c++) {
+      const d = b.getChannelData(c);
+      const p0 = Math.floor(pre * sr);
+      for (let k = 0; k < 9; k++) {
+        const at = p0 + Math.floor((0.004 + Math.random() * 0.075) * sr);
+        if (at < len) d[at] += (Math.random() < 0.5 ? -1 : 1) * (0.55 - k * 0.045);
+      }
+      let y = 0;
+      for (let i = p0; i < len; i++) {
+        const t = (i - p0) / sr;
+        const a = Math.max(0.04, 0.9 - damp * 0.85 * Math.min(1, t / sec));
+        y += a * ((Math.random() * 2 - 1) - y);
+        d[i] += y * Math.exp(-6.9 * t / sec) * (t < 0.02 ? t / 0.02 : 1) * 0.6;
+      }
+    }
+    this.conv.buffer = b;
+  },
+  levels() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, r = S.rev / 100;
+    this.dry.gain.setTargetAtTime(1 - r * 0.4, t, 0.05);
+    this.wet.gain.setTargetAtTime(r * 0.75, t, 0.05);
+    const a = S.accVol / 100, m = S.melVol / 100, sw = S.swell / 100;
+    const off = S.acc === 'none';
+    this.div.Plvl.gain.setTargetAtTime(off ? 0 : a * 0.62, t, 0.05);
+    this.div.Ilvl.gain.setTargetAtTime(off ? 0 : a * 0.6, t, 0.05);
+    this.div.IIlvl.gain.setTargetAtTime(m * 0.75, t, 0.05);
+    for (const d of ['I', 'II']) {
+      this.div[d + 'sw'].frequency.setTargetAtTime(700 * Math.pow(2, sw * 4.3), t, 0.05);
+      this.div[d + 'swg'].gain.setTargetAtTime(0.45 + 0.55 * sw, t, 0.05);
+    }
+    this.lfoDepth.gain.setTargetAtTime(S.stops.includes('trem') ? 0.16 : 0, t, 0.05);
+    this.windDepth.gain.setTargetAtTime(1.6 * S.human / 100, t, 0.1);
+  },
+  pipe(midi, div, t, stops) {
+    const ctx = this.ctx;
+    const ids = (stops || S.stops).filter(id => STOP[id].d === div && !STOP[id].trem);
+    if (!ids.length) return null;
+    const env = ctx.createGain();
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    const side = midi % 2 ? 1 : -1;
+    if (pan) { pan.pan.value = side * (div === 'P' ? 0.12 : 0.18 + 0.2 * Math.min(1, Math.max(0, (midi - 48) / 36))); env.connect(pan); pan.connect(this.div[div]); }
+    else env.connect(this.div[div]);
+    let atk = 0.04;
+    const oscs = [];
+    const fBase = 440 * Math.pow(2, (midi - 69) / 12);
+    const voicing = div === 'P' ? 0.42 : div === 'II' ? 0.34 : 0.2;
+    const tilt = Math.pow(2, -(midi - 60) / 36);
+    let flues = 0;
+    for (const id of ids) {
+      const st = STOP[id];
+      atk = Math.max(atk, st.atk || 0.04);
+      const f = fBase * Math.pow(2, st.s / 12);
+      if (f > 9000) continue;
+      const o = ctx.createOscillator();
+      o.setPeriodicWave(this.waves[st.w]);
+      o.frequency.value = f;
+      const h = ((midi * 131 + id.length * 977 + id.charCodeAt(0) * 17) % 100) / 100;
+      o.detune.value = (h - 0.5) * 3.2 + (st.det || 0);
+      const g = ctx.createGain(); g.gain.value = st.l * voicing * tilt;
+      o.connect(g); g.connect(env); this.windDepth.connect(o.detune); o.start(t); oscs.push(o);
+      if (st.spit) {
+        const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+        const g2 = ctx.createGain();
+        g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(st.spit * voicing * tilt, t + 0.012); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+        o2.connect(g2); g2.connect(env); o2.start(t); o2.stop(t + 0.15);
+      }
+      if (st.chiff) {
+        const n = ctx.createBufferSource(); n.buffer = this.noise; n.loopStart = Math.random();
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 5; bp.frequency.value = Math.min(9000, f * 3);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(st.chiff * 0.11 * voicing, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+        n.connect(bp); bp.connect(ng); ng.connect(env); n.start(t, Math.random()); n.stop(t + 0.08);
+      }
+      if (!st.red) flues++;
+    }
+    let wind = null;
+    if (flues) {
+      wind = ctx.createBufferSource(); wind.buffer = this.noise; wind.loop = true;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 14; bp.frequency.value = Math.min(8000, fBase * 2);
+      const wg = ctx.createGain(); wg.gain.value = 0.05 * voicing;
+      wind.connect(bp); bp.connect(wg); wg.connect(env); wind.start(t, Math.random() * 1.5);
+    }
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(1, t + atk);
+    return {
+      midi,
+      stop(t2) {
+        const tt = Math.max(t2, ctx.currentTime);
+        env.gain.cancelScheduledValues(tt);
+        env.gain.setTargetAtTime(0, tt, div === 'P' ? 0.08 : 0.055);
+        const end = tt + 0.7;
+        oscs.forEach(o => { try { o.stop(end); } catch (e) {} });
+        if (wind) try { wind.stop(end); } catch (e) {}
+      },
+    };
+  },
+};
+
+/* ============ sonido: acordes y melodía ============ */
+const snd = {
+  up: [null, null, null], bass: null, mel: null, last: { v: null, b: null, m: null },
+  chord(voices, bass, t) {
+    this.last.v = voices; this.last.b = bass;
+    const H = S.human / 100, now = organ.ctx.currentTime + 0.005, R = Math.random;
+    for (let k = 0; k < 3; k++) {
+      const cur = this.up[k], m = voices ? voices[k] : null;
+      if (cur && cur.midi === m) continue;
+      const on = Math.max(now, t + H * (0.006 + R() * 0.03));
+      if (cur) cur.stop(Math.max(now, on + H * (R() * 0.045 - 0.02)));
+      this.up[k] = m != null ? organ.pipe(m, 'I', on) : null;
+    }
+    if (this.bass && this.bass.midi === bass) return;
+    const bon = Math.max(now, t - H * R() * 0.015);
+    if (this.bass) this.bass.stop(Math.max(now, bon + H * R() * 0.03));
+    this.bass = bass != null ? organ.pipe(bass, 'P', bon) : null;
+  },
+  melody(m, t, end, stops) {
+    t = Math.max(organ.ctx.currentTime + 0.004, t + (S.human / 100) * (Math.random() - 0.35) * 0.022);
+    if (this.mel) this.mel.stop(t - 0.004 + (S.human / 100) * Math.random() * 0.02);
+    this.last.m = end == null ? m : null;
+    this.mel = m != null ? organ.pipe(m, 'II', t, stops) : null;
+    if (end != null && this.mel) this.mel.stop(end);
+  },
+  refresh() {
+    if (!organ.ctx) return;
+    const t = organ.ctx.currentTime + 0.02, L = this.last;
+    this.up.forEach(v => v && v.stop(t)); this.up = [null, null, null];
+    if (this.bass) this.bass.stop(t); this.bass = null;
+    if (L.v || L.b != null) this.chord(L.v, L.b, t);
+    if (this.mel && L.m != null) { this.mel.stop(t); this.mel = organ.pipe(L.m, 'II', t); }
+  },
+  lift(t) {
+    const H = S.human / 100;
+    this.up.forEach(v => v && v.stop(t + H * Math.random() * 0.03)); this.up = [null, null, null];
+    if (this.bass) this.bass.stop(t + H * Math.random() * 0.02); this.bass = null;
+  },
+  all(t) {
+    const tt = t == null ? organ.ctx.currentTime : t;
+    this.up.forEach(v => v && v.stop(tt)); this.up = [null, null, null];
+    if (this.bass) this.bass.stop(tt); this.bass = null;
+    if (this.mel) this.mel.stop(tt); this.mel = null;
+    this.last = { v: null, b: null, m: null };
+  },
+};
+
+/* ============ transposición y voces ============ */
+function rangeOf(notes) {
+  let lo = Infinity, hi = -Infinity;
+  for (const n of notes) { lo = Math.min(lo, n.semi); hi = Math.max(hi, n.semi); }
+  return [lo, hi];
+}
+function doMidiFor(notes) {
+  const [lo, hi] = rangeOf(notes);
+  return Math.round(VOICE_CENTER[S.voice] - (lo + hi) / 2) + S.tr;
+}
+function voicer(med) {
+  return {
+    prev: null, pb: null,
+    place(ch, doMidi) {
+      if (!ch) return { v: null, b: null };
+      const pcs = ch.pcs.map(p => ORG.pcOf(p + doMidi));
+      const root = ORG.pcOf(ch.r + doMidi);
+      let v;
+      if (ch.drone) { let f = med - 9; while (ORG.pcOf(f) !== root) f++; v = [f, f + 7, f + 12]; }
+      else v = ORG.voiceChord(pcs, this.prev, med - 8, med + 5);
+      const b = ORG.bassFor(root, this.pb, med - 22, med - 10);
+      this.prev = v; this.pb = b;
+      return { v, b };
+    },
+  };
+}
+const midiName = m => ORG.PC_NAMES[ORG.pcOf(m)] + (Math.floor(m / 12) - 1);
+
+/* ============ datos (índice y fragmentos de GregoBase) ============ */
+const DATA = { idx: null, byId: null, shards: {}, propers: null, psalms: null, pend: {} };
+async function fetchJSON(url, onProgress) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  if (!onProgress || !res.body || !res.body.getReader) return res.json();
+  const rd = res.body.getReader(), dec = new TextDecoder(), parts = [];
+  let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; parts.push(dec.decode(value, { stream: true })); onProgress(got); }
+  parts.push(dec.decode());
+  return JSON.parse(parts.join(''));
+}
+function once(key, fn) { return DATA.pend[key] || (DATA.pend[key] = fn().catch(e => { delete DATA.pend[key]; throw e; })); }
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/æ/g, 'ae').replace(/œ/g, 'oe').replace(/[^a-z0-9 ]/g, ' ');
+function getIndex(onP) {
+  return once('idx', async () => {
+    const d = await fetchJSON('data/index.json', onP);
+    d.byId = new Map();
+    d.bookOf = new Map(d.b.map(b => [b.id, b]));
+    for (const m of d.m) {
+      d.byId.set(m[0], m);
+      m.k = norm(m[1] + ' ' + m[6].map(t => d.t[t] || '').join(' '));
+    }
+    DATA.idx = d;
+    return d;
+  });
+}
+function getShard(i) { return once('g' + i, async () => (DATA.shards[i] = await fetchJSON(`data/g${i}.json`))); }
+const getPropers = () => once('propers', async () => (DATA.propers = await fetchJSON('data/propers.json')));
+const getPsalms = () => once('psalms', async () => (DATA.psalms = await fetchJSON('data/psalms.json')));
+function srcLabel(m, bookId) {
+  if (!DATA.idx || !m[5].length) return '';
+  const s = (bookId ? m[5].find(x => x[0] === bookId) : null) || m[5][0];
+  const b = DATA.idx.bookOf.get(s[0]);
+  return b ? `${b.t}${b.y ? ' (' + b.y + ')' : ''}, p. ${s[1]}` : '';
+}
+async function loadById(id, hint = {}) {
+  go('pieza');
+  $('score').innerHTML = '<p class="loading">Trayendo la partitura…</p>';
+  try {
+    const [idx] = await Promise.all([getIndex().catch(() => null)]);
+    const nsh = idx ? idx.nsh : 24;
+    const sh = await getShard(id % nsh);
+    const g = sh[id];
+    if (!g) throw new Error('sin gabc');
+    const m = idx && idx.byId.get(id);
+    loadPiece(g, {
+      id, user: true,
+      title: hint.title || (m ? m[1] : 'Pieza ' + id),
+      mode: m ? m[3] : hint.mode || '',
+      part: m ? m[2] : hint.part || '',
+      src: m ? srcLabel(m, hint.book) : '',
+      sub: hint.sub || '',
+    });
+  } catch (e) {
+    $('score').innerHTML = '<p class="empty">No pude traer esa pieza. Revisá la conexión y probá de nuevo.</p>';
+  }
+}
+
+/* ============ pieza actual ============ */
+let piece = null;
+function loadPiece(gabc, meta = {}) {
+  const p = ORG.parseGabc(gabc);
+  const mode = meta.mode && /^[1-8]/.test(meta.mode) ? +String(meta.mode)[0] : p.mode || ORG.detectMode(p.notes);
+  piece = { id: meta.id || null, title: meta.title || p.name || 'Pieza sin título', part: meta.part || '', sub: meta.sub || '', src: meta.src || '', mode, gabc, p };
+  const rec = { id: piece.id, title: piece.title, mode: meta.mode || '', part: piece.part, sub: piece.sub, src: piece.src };
+  store.set('piece', piece.id ? rec : Object.assign({ gabc }, rec));
+  if (meta.user) addRecent(rec, piece.id ? null : gabc);
+  player.stop();
+  renderScore($('score'), p);
+  plan();
+  renderHead();
+  if (meta.user && mode && !PS.on && ORG.TONES[String(mode)]) { $('tone').value = String(mode); fillTerms(); }
+  suggestTerm(!!meta.user);
+}
+function plan() {
+  if (!piece) return;
+  const notes = piece.p.notes;
+  if (!notes.length) { piece.plan = []; return; }
+  piece.doMidi = doMidiFor(notes);
+  const [lo, hi] = rangeOf(notes);
+  const med = piece.doMidi + Math.round((lo + hi) / 2);
+  const chords = S.acc === 'drone' ? notes.map(() => ORG.droneFor(notes, piece.mode)) : ORG.harmonize(notes, { mode: piece.mode });
+  const vc = voicer(med);
+  let last = null, lastPl = null;
+  piece.plan = notes.map((n, i) => {
+    const ch = chords[i];
+    if (ch !== last) { last = ch; lastPl = { change: true, ch, ...vc.place(ch, piece.doMidi) }; return lastPl; }
+    return { change: false, ch, v: lastPl.v, b: lastPl.b };
+  });
+  piece.phrases = [0];
+  notes.forEach((n, i) => { if (n.bar >= 3 && i + 1 < notes.length) piece.phrases.push(i + 1); });
+  const box = $('score');
+  box.querySelectorAll('.ch').forEach(e => (e.textContent = ''));
+  piece.plan.forEach((pl, i) => {
+    if (!pl.change) return;
+    const el = box.querySelector(`.sy[data-s="${notes[i].syl}"] .ch`);
+    if (el && !el.textContent) el.textContent = ORG.chordName(pl.ch, piece.doMidi);
+  });
+  tinfo();
+}
+function renderHead() {
+  $('ptitle').textContent = piece.title;
+  const eb = [PART[piece.part] || '', piece.mode ? 'Modo ' + ROMAN[piece.mode] : '', piece.src || piece.sub].filter(Boolean);
+  $('peyebrow').textContent = eb.join(' · ');
+  $('now').textContent = piece.title + (piece.mode ? ' · modo ' + ROMAN[piece.mode] : '');
+  starState();
+  if (!piece.p.notes.length) $('score').innerHTML = '<p class="empty">No encontré notas en ese código. El GABC lleva las notas entre paréntesis, por ejemplo: Sal(c)ve(e).</p>';
+}
+function tinfo() {
+  for (const id of ['tout', 'tout2']) $(id).textContent = (S.tr > 0 ? '+' : '') + S.tr;
+  if (!piece || !piece.p.notes.length) { $('tinfo').textContent = ''; return; }
+  const n = piece.p.notes, f = n[n.length - 1];
+  const [lo, hi] = rangeOf(n);
+  $('tinfo').textContent = `Final en ${ORG.PC_NAMES[ORG.pcOf(piece.doMidi + f.semi)]}; ámbito de ${midiName(piece.doMidi + lo)} a ${midiName(piece.doMidi + hi)}.`;
+}
+
+/* ============ guardadas y recientes ============ */
+const keyOf = r => r.id ? 'id' + r.id : 't' + r.title;
+function getSaved() { return store.get('saved', []); }
+function addRecent(rec, gabc) {
+  const r = store.get('recent', []).filter(x => keyOf(x) !== keyOf(rec));
+  r.unshift(Object.assign({}, rec, gabc ? { gabc } : {}));
+  store.set('recent', r.slice(0, 10));
+}
+function starState() {
+  const on = piece && getSaved().some(x => keyOf(x) === keyOf(piece));
+  $('starBtn').setAttribute('aria-pressed', !!on);
+  $('starBtn').querySelector('span').textContent = on ? 'Guardada' : 'Guardar';
+  $('starBtn').querySelector('path').setAttribute('fill', on ? 'currentColor' : 'none');
+}
+
+/* ============ partitura ============ */
+const H = 5.5, PAD = 6;
+const Y = L => PAD + (13 - L) * H;
+function noteSvg(n, x) {
+  const y = Y(n.L);
+  let s = '';
+  for (const lv of [1, -1, 11, 13]) {
+    if ((lv <= 1 && n.L <= lv) || (lv >= 11 && n.L >= lv)) s += `<line x1="${x - 2}" x2="${x + 11}" y1="${Y(lv)}" y2="${Y(lv)}" class="stk" stroke-width="1"/>`;
+  }
+  if (n.incl) s += `<path class="n" d="M${x + 4.5} ${y - 5}L${x + 9} ${y}L${x + 4.5} ${y + 5}L${x} ${y}Z"/>`;
+  else if (n.quil) s += `<path class="n" d="M${x} ${y + 3}l2-6 2.5 5 2.5-5 2 6z"/>`;
+  else if (n.liq) s += `<rect class="n" x="${x + 1}" y="${y - 3.5}" width="7" height="7" rx="1"/>`;
+  else s += `<rect class="n" x="${x}" y="${y - 4.5}" width="9" height="9" rx="1.2"/>`;
+  if (n.virga) s += `<line x1="${x + 8.6}" x2="${x + 8.6}" y1="${y}" y2="${y + 14}" class="stk" stroke-width="1.4"/>`;
+  if (n.dotted) s += `<circle class="n" cx="${x + 13}" cy="${n.L % 2 ? y - 3 : y}" r="1.9"/>`;
+  if (n.ep) s += `<line x1="${x}" x2="${x + 9}" y1="${y - 8}" y2="${y - 8}" class="stk" stroke-width="1.4"/>`;
+  if (n.ictus) s += `<line x1="${x + 4.5}" x2="${x + 4.5}" y1="${y + 7}" y2="${y + 11}" class="stk" stroke-width="1.2"/>`;
+  return s;
+}
+function renderScore(box, p) {
+  const html = [];
+  let firstText = true;
+  p.syls.forEach((sy, si) => {
+    let x = 3, svg = '';
+    for (const it of sy.items) {
+      if (it.k === 'clef') {
+        const y = Y(2 * it.clef.line + 1);
+        if (it.clef.t === 'c') svg += `<path class="n" d="M${x} ${y - 7}h7v5h-4v4h4v5h-7z"/>`;
+        else svg += `<rect class="n" x="${x}" y="${y - 7}" width="6" height="6"/><line class="stk" x1="${x + 5.5}" x2="${x + 5.5}" y1="${y - 7}" y2="${y + 9}" stroke-width="1.4"/><path class="n" d="M${x + 8} ${y - 7}h7v5h-4v4h4v5h-7z"/>`;
+        if (it.clef.flat) svg += `<text x="${x + (it.clef.t === 'c' ? 10 : 18)}" y="${Y(2 * it.clef.line) + 4}" class="n" font-size="15">♭</text>`;
+        x += (it.clef.t === 'c' ? 16 : 22) + (it.clef.flat ? 10 : 0);
+      } else if (it.k === 'note') {
+        const n = p.notes[it.i];
+        svg += `<g data-n="${it.i}">${noteSvg(n, x)}</g>`;
+        x += n.dotted ? 15 : 10.5;
+      } else if (it.k === 'sp') x += 4;
+      else if (it.k === 'acc') { svg += `<text x="${x}" y="${Y(it.L) + 4.5}" class="n" font-size="15">${it.a < 0 ? '♭' : it.a > 0 ? '♯' : '♮'}</text>`; x += 10; }
+      else if (it.k === 'custos') { const y = Y(it.L); svg += `<path class="n" d="M${x} ${y - 2}h4v4h-4z"/><line class="stk" x1="${x + 3.6}" x2="${x + 3.6}" y1="${y}" y2="${y - 8}" stroke-width="1"/>`; x += 8; }
+      else if (it.k === 'bar') {
+        x += 4;
+        const b = it.b, seg = { 1: [Y(10), Y(9) + 2], 2: [Y(10), Y(8)], 3: [Y(8), Y(4)], 4: [Y(9), Y(3)], 5: [Y(9), Y(3)] }[b];
+        svg += `<line class="bar" x1="${x}" x2="${x}" y1="${seg[0]}" y2="${seg[1]}"/>`;
+        if (b === 5) svg += `<line class="bar" x1="${x + 4}" x2="${x + 4}" y1="${seg[0]}" y2="${seg[1]}" stroke-width="2.6"/>`;
+        x += b === 5 ? 12 : 8;
+      }
+    }
+    const w = Math.ceil(x + 2);
+    const nx = p.syls[si + 1];
+    const hyph = sy.text && nx && !nx.newWord && nx.text && /[a-záéíóúýæœǽë]$/i.test(sy.text) ? '-' : '';
+    const fl = firstText && sy.text && /[a-z]/i.test(sy.text) && sy.items.some(i => i.k === 'note');
+    if (fl) firstText = false;
+    html.push(`<div class="sy${sy.newWord && si ? ' w' : ''}${fl ? ' first' : ''}" data-s="${si}"><div class="ch"></div><div class="st"><svg width="${w}" height="84" viewBox="0 0 ${w} 84" aria-hidden="true">${svg}</svg></div><div class="tx">${esc(sy.text)}${hyph}</div></div>`);
+  });
+  box.innerHTML = html.join('');
+  if (S.gloss && box.id === 'score') getGloss().then(() => addGloss(box, p)).catch(() => {});
+}
+/* ============ traducción palabra por palabra ============ */
+let GLOSS = null;
+const getGloss = () => GLOSS ? Promise.resolve(GLOSS) : once('gloss', async () => (GLOSS = await fetchJSON('data/gloss.json')));
+const gkey = w => String(w).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/æ/g, 'ae').replace(/œ/g, 'oe').replace(/j/g, 'i').replace(/[^a-z]/g, '');
+function glossOf(word) {
+  if (!GLOSS) return '';
+  return word.split(/\s+/).map(w => { const k = gkey(w); if (!k || (k.length < 2 && k !== 'o')) return ''; const g = GLOSS[k] || ''; return g; }).filter(Boolean).join(' ');
+}
+function addGloss(box, p) {
+  box.querySelectorAll('.gl').forEach(e => e.remove());
+  box.querySelectorAll('.sy').forEach(e => (e.style.minWidth = ''));
+  const words = [];
+  p.syls.forEach((sy, si) => {
+    if (!sy.text || !/[a-z]/i.test(sy.text)) return;
+    const last = words[words.length - 1];
+    if (last && last.word === sy.word) { last.syls.push(si); last.text += sy.text; }
+    else words.push({ word: sy.word, syls: [si], text: sy.text });
+  });
+  for (const w of words) {
+    let g = glossOf(w.text.replace(/[*†]/g, ''));
+    if (!g) continue;
+    const approx = g.includes('≈');
+    g = g.replace(/≈/g, '');
+    const el = box.querySelector(`.sy[data-s="${w.syls[0]}"]`); if (!el) continue;
+    const d = document.createElement('div');
+    d.className = 'gl' + (approx ? ' ap' : '');
+    d.textContent = g;
+    el.appendChild(d);
+    w.el = el; w.gl = d;
+  }
+  const fit = () => {
+    for (const w of words) {
+      if (!w.gl) continue;
+      const blocks = w.syls.map(s => box.querySelector(`.sy[data-s="${s}"]`)).filter(Boolean);
+      blocks[blocks.length - 1].style.minWidth = '';
+      const total = blocks.reduce((s, b) => s + b.offsetWidth, 0);
+      const need = w.gl.offsetWidth + (w.el.classList.contains('w') ? 18 : 10);
+      if (need > total) { const lb = blocks[blocks.length - 1]; lb.style.minWidth = (lb.offsetWidth + need - total) + 'px'; }
+    }
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+}
+function glossHTML(text) {
+  if (!S.gloss || !GLOSS) return esc(text);
+  return String(text).split(/(\s+)/).map(t => {
+    if (/^\s+$/.test(t) || !t) return t;
+    const g = glossOf(t).replace(/≈/g, '');
+    return g ? `<ruby>${esc(t)}<rt>${esc(g)}</rt></ruby>` : esc(t);
+  }).join('');
+}
+
+/* ============ reproductor ============ */
+const player = {
+  playing: false, waiting: false, idx: 0, nextT: 0, queue: [], timer: null, raf: null, onEnd: null, lit: [], shown: null,
+  spb() { return 60 / S.tempo; },
+  play(from) {
+    if (!piece || !piece.plan || !piece.plan.length) return;
+    organ.init(); organ.levels();
+    if (from != null) this.idx = from;
+    if (this.idx >= piece.plan.length) this.idx = 0;
+    const hm = humanFactors(piece.p, S.human / 100); this.hf = hm.hf; this.rf = hm.rf;
+    this.intro = S.intro && this.idx === 0 ? piece.phrases[1] ? piece.phrases[1] - 1 : piece.plan.length - 1 : -1;
+    this.playing = true; this.waiting = false; this.ending = false; this.queue = [];
+    this.nextT = organ.ctx.currentTime + 0.08; this.force = true;
+    clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 25);
+    this.tick();
+    cancelAnimationFrame(this.raf);
+    const loop = () => { this.draw(); if (this.playing) this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+    ui.playState(); wake(true);
+  },
+  tick() {
+    if (!this.playing || this.waiting) return;
+    const ctx = organ.ctx, notes = piece.p.notes, plan = piece.plan, N = notes.length;
+    while (this.idx < N && this.nextT < ctx.currentTime + 0.15) {
+      const i = this.idx, n = notes[i], pl = plan[i], t = this.nextT, spb = this.spb();
+      const d = n.dur * spb * (this.hf ? this.hf[i] : 1);
+      if (pl.change || this.force) { snd.chord(S.acc === 'none' ? null : pl.v, S.acc === 'none' ? null : pl.b, t); this.force = false; }
+      const nx = notes[i + 1];
+      const gap = n.bar ? REST[n.bar] * breathK() * spb * (this.rf ? this.rf[i] : 1) : 0;
+      const same = nx && nx.semi === n.semi && !gap;
+      if (nx && !S.phrase && S.acc !== 'none' && (n.bar >= 4 || (n.bar === 3 && S.breath >= 70))) { snd.lift(t + d * 0.97); this.force = true; }
+      const introStops = this.intro >= 0 && !S.stops.some(id => STOP[id].d === 'II' && !STOP[id].trem) ? ['chim8'] : null;
+      snd.melody(piece.doMidi + n.semi, t, gap || same ? t + d * (same ? 0.86 : gap ? 0.92 : 0.96) : null, introStops);
+      this.queue.push({ t, i });
+      this.nextT = t + d + gap;
+      this.idx++;
+      if (this.intro >= 0 && i >= this.intro) {
+        this.intro = -1; this.idx = 0; this.nextT += spb * 2; this.force = true;
+        continue;
+      }
+      if (S.phrase && n.bar >= 3 && this.idx < N) {
+        this.waiting = true;
+        setTimeout(() => { if (this.waiting) $('wait').classList.add('on'); }, Math.max(0, (t + d - ctx.currentTime) * 1000));
+        break;
+      }
+    }
+    if (this.idx >= N && !this.ending) {
+      this.ending = true;
+      const endT = this.nextT + this.spb() * 1.2;
+      if (!S.loop) snd.all(endT);
+      clearTimeout(this.endTimer);
+      this.endTimer = setTimeout(() => this.finish(), (endT - ctx.currentTime) * 1000 + 200);
+    }
+  },
+  resume() {
+    if (!this.waiting) return;
+    this.waiting = false; $('wait').classList.remove('on');
+    this.nextT = organ.ctx.currentTime + 0.05;
+    this.tick();
+  },
+  draw() {
+    const now = organ.ctx.currentTime;
+    let hit = null;
+    while (this.queue.length && this.queue[0].t <= now) hit = this.queue.shift();
+    if (hit) this.light(hit.i);
+  },
+  light(i) {
+    const box = $('score');
+    this.lit.forEach(e => e.classList.remove('on', 'cur'));
+    this.lit = [];
+    if (i == null || !piece || !piece.p.notes[i]) { this.shown = null; return; }
+    const g = box.querySelector(`g[data-n="${i}"]`);
+    if (g) g.querySelectorAll('.n').forEach(e => { e.classList.add('on'); this.lit.push(e); });
+    const sy = box.querySelector(`.sy[data-s="${piece.p.notes[i].syl}"]`);
+    if (sy) {
+      sy.classList.add('cur'); this.lit.push(sy);
+      const r = sy.getBoundingClientRect();
+      const bottom = innerHeight - $('console').offsetHeight - 30;
+      if (view === 'pieza' && (r.bottom > bottom || r.top < 0)) sy.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    this.shown = i;
+  },
+  pause() {
+    if (!this.playing) return;
+    this.playing = false; this.waiting = false; $('wait').classList.remove('on');
+    clearInterval(this.timer); clearTimeout(this.endTimer);
+    snd.all();
+    this.idx = this.shown != null ? this.shown : 0;
+    this.queue = [];
+    ui.playState(); wake(false);
+  },
+  stop() {
+    const was = this.playing;
+    this.playing = false; this.waiting = false; $('wait').classList.remove('on');
+    clearInterval(this.timer); clearTimeout(this.endTimer);
+    if (organ.ctx && was) snd.all();
+    this.idx = 0; this.queue = [];
+    this.light(null);
+    ui.playState(); wake(false);
+  },
+  finish() {
+    if (S.loop && this.playing) { this.idx = 0; this.ending = false; this.nextT = organ.ctx.currentTime + this.spb() * 1.5; this.force = true; this.tick(); return; }
+    this.playing = false;
+    clearInterval(this.timer);
+    this.idx = 0; this.light(null);
+    ui.playState(); wake(false);
+    if (this.onEnd) { const f = this.onEnd; this.onEnd = null; f(); }
+  },
+  jump(dir) {
+    if (!piece || !piece.phrases) return;
+    const cur = this.shown != null ? this.shown : this.idx;
+    const ph = piece.phrases;
+    let k = ph.length - 1; while (k > 0 && ph[k] > cur) k--;
+    let target;
+    if (dir < 0) target = cur - ph[k] > 2 ? ph[k] : ph[Math.max(0, k - 1)];
+    else target = ph[Math.min(ph.length - 1, k + 1)];
+    if (this.playing) { this.pause(); this.play(target); }
+    else { this.idx = target; this.light(target); }
+  },
+  giveTone() {
+    if (!piece || !piece.plan || !piece.plan.length) return;
+    organ.init(); organ.levels();
+    if (this.playing) this.pause();
+    const i = this.shown != null ? this.shown : this.idx || 0;
+    const pl = piece.plan[i], n = piece.p.notes[i];
+    const t = organ.ctx.currentTime + 0.03, d = this.spb() * 4;
+    snd.chord(S.acc === 'none' ? null : pl.v, S.acc === 'none' ? null : pl.b, t);
+    const st = S.stops.some(id => STOP[id].d === 'II' && !STOP[id].trem) ? null : ['chim8'];
+    snd.melody(piece.doMidi + n.semi, t, t + d, st);
+    clearTimeout(this.toneT);
+    this.toneT = setTimeout(() => { if (!this.playing) snd.all(); }, d * 1000 + 50);
+    this.light(i);
+  },
+};
+const REST = { 1: 0.35, 2: 0.5, 3: 0.9, 4: 1.5, 5: 2 };
+const breathK = () => 0.55 + S.breath / 100 * 1.1;
+function humanFactors(p, h) {
+  const notes = p.notes, N = notes.length, hf = new Float32Array(N), rf = new Float32Array(N), R = Math.random;
+  let start = 0;
+  for (let i = 0; i < N; i++) {
+    const n = notes[i], t = (p.syls[n.syl] || {}).text || '';
+    let f = 1;
+    if (n.first && /[áéíóúýǽ]/i.test(t)) f += 0.1 * h;
+    if (!n.first && !n.neumeStart) f -= 0.05 * h;
+    if (n.neumeStart && !n.first) f += 0.03 * h;
+    f += (R() - 0.5) * 0.07 * h;
+    hf[i] = f;
+    rf[i] = 1 + (R() * 0.35 - 0.1) * h;
+    if (n.bar >= 3 || i === N - 1) {
+      const len = i - start + 1;
+      for (let j = start; j <= i; j++) hf[j] *= 1 - 0.06 * h * Math.sin(Math.PI * (j - start) / Math.max(1, len - 1));
+      [0.22, 0.12, 0.05].forEach((x, k) => { if (i - k >= start) hf[i - k] *= 1 + x * h; });
+      start = i + 1;
+    }
+  }
+  return { hf, rf };
+}
+let lock = null;
+async function wake(on) {
+  try {
+    if (on && !lock && navigator.wakeLock) lock = await navigator.wakeLock.request('screen');
+    if (!on && lock) { lock.release(); lock = null; }
+  } catch (e) { lock = null; }
+}
+
+/* ============ salmodia ============ */
+const TONE_LABEL = { '1': '1', '2': '2', '3': '3', '4': '4', '4 alt': '4 (en la)', '5': '5', '6': '6', '7': '7', '8': '8', 'per.': 'Peregrino' };
+const GLORIA = {
+  es: ['Gloria al Padre, y al Hijo, * y al Espíritu Santo.', 'Como era en el principio, ahora y siempre, * por los siglos de los siglos. Amén.'],
+  la: ['Glória Patri, et Fílio, * et Spirítui Sancto.', 'Sicut erat in princípio, et nunc, et semper, * et in sǽcula sæculórum. Amen.'],
+};
+const DAYS = [['D', 'Domingo'], ['L', 'Lunes'], ['Ma', 'Martes'], ['Mi', 'Miércoles'], ['J', 'Jueves'], ['V', 'Viernes'], ['S', 'Sábado']];
+const WEEKS = ['I', 'II', 'III', 'IV'];
+const DEF_TONES = { l: ['8|G', '2|D', '6|F', '8|G'], v: ['8|G', '1|g', '6|F', '8|G'], v1: ['8|G', '1|g', '6|F', '8|G'], hi: ['8|G', '2|D', '8|G'], c: ['8|G', '8|G', '8|G'] };
+const PDEF = { mode: 'lh', src: 'book', paste: '', tone: '8', term: 'G', text: 'p116', custom: '', gloria: true, gloriaLat: false, twoTap: true, inton: false, solemn: false, auto: false, tones: {} };
+const PSET = Object.assign({}, PDEF, store.get('psalm3', {}));
+const PS = { on: false, q: [], qi: 0, v: 0, phase: 'idle', verses: null, tone: null, busy: 0, flexDone: true, doMidi: 60, vc: null, autoT: null, glEnd: -1, it: null };
+let LH = null;
+const getLH = () => once('lh', async () => (LH = await fetchJSON('data/lh.json')));
+const TONE_OPTS = () => Object.keys(ORG.TONES).flatMap(k => Object.keys(ORG.TONES[k].terms).map(t => [k + '|' + t, (k === 'per.' ? 'Per.' : k === '4 alt' ? '4 alt' : k) + ' ' + t]));
+
+/* --- semana del salterio --- */
+function psalterInfo(date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const y = d.getFullYear(), sunOf = x => addD(x, -x.getDay());
+  const wk = n => WEEKS[((n - 1) % 4 + 4) % 4];
+  const A1 = advent1(y), E = easter(y), ash = addD(E, -46), ck = addD(A1, -7);
+  const ep = new Date(y, 0, 6), bap = addD(ep, 7 - ep.getDay());
+  if (d >= A1) {
+    if (d < new Date(y, 11, 25)) return { w: wk(weeks(A1, sunOf(d)) + 1), s: 'Adviento' };
+    return { w: wk(weeks(sunOf(new Date(y, 11, 26)), sunOf(d)) + 1), s: 'Navidad', approx: true };
+  }
+  if (d < bap) return { w: wk(weeks(sunOf(new Date(y - 1, 11, 26)), sunOf(d)) + 1), s: 'Navidad', approx: true };
+  if (d < ash) return { w: wk(weeks(bap, sunOf(d)) + 1), s: 'Tiempo Ordinario' };
+  if (d < addD(ash, 4)) return { w: 'IV', s: 'Cuaresma' };
+  if (d < E) { const n = weeks(addD(ash, 4), sunOf(d)) + 1; return { w: wk(n), s: n >= 6 ? 'Semana Santa' : 'Cuaresma' }; }
+  const pent = addD(E, 49);
+  if (d <= addD(pent, 0)) { const n = weeks(E, sunOf(d)) + 1; return { w: n === 1 ? 'I' : wk(n), s: 'Pascua', approx: n === 1 }; }
+  return { w: wk(34 - weeks(sunOf(d), ck)), s: 'Tiempo Ordinario' };
+}
+function hourOptions(day) {
+  const o = [['l', 'Laudes'], ['hi', 'Hora intermedia'], ['v', day === 'S' ? 'I Vísperas del domingo' : day === 'D' ? 'II Vísperas' : 'Vísperas'], ['c', 'Completas']];
+  return o;
+}
+function lhItems() {
+  if (!LH) return [];
+  const w = $('lhWeek').value, d = $('lhDay').value, h = $('lhHour').value;
+  let list = [], cant = null, type = h;
+  if (h === 'c') { list = LH.c[d]; cant = 'nunc'; }
+  else if (h === 'v' && d === 'S') { list = LH.w[WEEKS[(WEEKS.indexOf(w) + 1) % 4]].D.v1; cant = 'magn'; type = 'v1'; }
+  else { list = (LH.w[w][d] || {})[h] || []; cant = h === 'l' ? 'bened' : h === 'v' ? 'magn' : null; }
+  const items = list.map(x => Object.assign({}, x));
+  if (cant) items.push({ r: { bened: 'Benedictus · Lc 1,68-79', magn: 'Magníficat · Lc 1,46-55', nunc: 'Nunc dimittis · Lc 2,29-32' }[cant], k: cant, ev: true });
+  items.forEach((it, i) => {
+    it.slot = type + i;
+    it.tk = PSET.tones[it.slot] || (DEF_TONES[type] || DEF_TONES.l)[Math.min(i, 3)] || '8|G';
+    if (it.ev) it.tk = PSET.tones[it.slot] || '8|G';
+  });
+  return items;
+}
+
+/* --- pegar la Hora --- */
+function parseHour(txt) {
+  const lines = String(txt).split(/\r?\n/).map(s => s.replace(/\s+/g, ' ').trim().replace(/\s\+$/, ' †'));
+  const out = []; let cur = null, pendAnt = '';
+  const head = /^(salmo|sal\.?|cántico|cantico|cánt\.?|benedictus|magn[ií]ficat|nunc dimittis|cántico evangélico|cántico de zacarías|cántico de la (santísima )?virgen|cántico de simeón)\b/i;
+  const stop = /^(lectura breve|lectura|responsorio|preces|oración|padre nuestro|himno|conclusión|invocación|v\/|r\/|℣|℟|bendición)/i;
+  const ant = /^(\d\s*)?ant(\.|ífona)?\s*\d*\s*[.:]?\s*/i;
+  for (const l of lines) {
+    if (!l) continue;
+    if (ant.test(l) && !l.includes('*')) { const a = l.replace(ant, ''); if (cur && cur.lines.length) { /* repetición */ } else if (cur) cur.ant = cur.ant || a; else pendAnt = a; if (cur && cur.lines.length) pendAnt = ''; continue; }
+    if (head.test(l) && !l.includes('*') && l.length < 90) { cur = { title: l, ant: pendAnt, lines: [] }; pendAnt = ''; out.push(cur); continue; }
+    if (stop.test(l) && !l.includes('*') && l.length < 60) { cur = null; continue; }
+    if (!cur) continue;
+    if (/^(gloria al padre|como era en el principio|se dice gloria|no se dice)/i.test(l)) continue;
+    cur.lines.push(l);
+  }
+  return out.map(p => ({ title: p.title, ant: p.ant, verses: linesToVerses(p.lines) })).filter(p => p.verses.length);
+}
+function linesToVerses(lines) {
+  const s = lines.findIndex(l => l.includes('*'));
+  if (s < 0) return [];
+  let start = s;
+  while (start > 0 && /[,;:†]$|[a-záéíóúñü]$/i.test(lines[start - 1]) && lines[start - 1] !== lines[start - 1].toUpperCase()) start--;
+  const L = lines.slice(start), verses = [];
+  let i = 0;
+  while (i < L.length) {
+    const first = [];
+    while (i < L.length && !L[i].includes('*')) first.push(L[i++]);
+    if (i >= L.length) { if (first.length && verses.length) verses[verses.length - 1].b += ' ' + first.join(' '); break; }
+    const k = L[i].indexOf('*');
+    first.push(L[i].slice(0, k)); let b = L[i].slice(k + 1).trim(); i++;
+    if (!b && i < L.length && !L[i].includes('*')) b = L[i++];
+    while (i < L.length && !L[i].includes('*') && !/[.;:!?»”)]$/.test(b)) {
+      const nx = L[i + 1];
+      if (nx && nx.includes('*') && /[,]$/.test(L[i])) break;
+      b += ' ' + L[i++];
+    }
+    let a = first.join(' ').replace(/\s+/g, ' ').trim(), flex = null;
+    const fx = a.indexOf('†');
+    if (fx >= 0) { flex = a.slice(0, fx).trim(); a = a.slice(fx + 1).trim(); }
+    verses.push({ flex, a, b: b.trim() });
+  }
+  return verses;
+}
+
+/* --- interfaz --- */
+function psSetup() {
+  $('tone').innerHTML = Object.keys(ORG.TONES).map(k => `<option value="${esc(k)}">Tono ${esc(TONE_LABEL[k])}</option>`).join('');
+  if (ORG.TONES[PSET.tone]) $('tone').value = PSET.tone;
+  fillTerms(PSET.term);
+  $('custom').value = PSET.custom;
+  $('lhPaste').value = PSET.paste;
+  for (const k of ['gloria', 'gloriaLat', 'twoTap', 'inton', 'solemn', 'auto']) $(k).checked = PSET[k];
+  $('lhDay').innerHTML = DAYS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+  const today = new Date(), info = psalterInfo(today);
+  $('lhWeek').value = info.w; $('lhDay').value = DAYS[today.getDay()][0];
+  fillHours();
+  const hr = today.getHours();
+  $('lhHour').value = hr < 11 ? 'l' : hr < 16 ? 'hi' : hr < 21 ? 'v' : 'c';
+  $('lhToday').textContent = `Hoy: ${DAYS[today.getDay()][1].toLowerCase()} ${today.getDate()} de ${MES[today.getMonth()]} · ${info.s} · semana ${info.w} del salterio${info.approx ? ' (verificalo en tu breviario)' : ''}`;
+  segSet('psMode', PSET.mode); segSet('lhSrc', PSET.src); syncMode();
+  $('psMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; PSET.mode = b.dataset.v; segSet('psMode', PSET.mode); syncMode(); psSave(); psReset(); };
+  $('lhSrc').onclick = e => { const b = e.target.closest('button'); if (!b) return; PSET.src = b.dataset.v; segSet('lhSrc', PSET.src); syncMode(); psSave(); psReset(); };
+  $('lhWeek').onchange = $('lhHour').onchange = () => { psReset(); };
+  $('lhDay').onchange = () => { fillHours(); psReset(); };
+  let deb;
+  $('lhPaste').oninput = () => { clearTimeout(deb); deb = setTimeout(() => { psSave(); pasteStat(); psReset(); }, 300); };
+  $('lhOrder').onchange = e => {
+    const s = e.target.closest('select'); if (!s) return;
+    PSET.tones[s.dataset.slot] = s.value; psSave();
+    if (PS.on) { const it = PS.q.find(x => x.slot === s.dataset.slot); if (it) { [it.tone, it.term] = s.value.split('|'); } }
+  };
+  $('lhOrder').onclick = e => {
+    const li = e.target.closest('li'); if (!li || e.target.closest('select')) return;
+    const i = +li.dataset.i;
+    if (!PS.on) psStart(i); else { psClearAuto(); snd.all(); PS.busy = 0; PS.qi = i; startPiece(); }
+  };
+  $('tone').onchange = () => { fillTerms(); psSave(); psReset(); suggestTerm(); };
+  $('term').onchange = () => { psSave(); psReset(); };
+  $('ptext').onchange = () => { syncCustom(); const k = $('ptext').value; if (k === 'c0' || k === 'c1') { $('solemn').checked = true; $('inton').checked = true; } psSave(); psReset(); };
+  $('custom').oninput = () => psSave();
+  for (const k of ['gloria', 'gloriaLat', 'twoTap', 'inton', 'solemn', 'auto']) $(k).onchange = () => { psSave(); if (!PS.on) renderVerse(); };
+  $('advance').onclick = () => psAdvance();
+  $('verse').onclick = () => { if (PS.on) psAdvance(); };
+  $('psStop').onclick = () => psEnd();
+  $('psBack').onclick = () => { if (!PS.on || PS.phase === 'between') return; PS.v = Math.max(0, PS.v - 1); psClearAuto(); snd.all(); PS.busy = 0; psStartVerse(); };
+  $('psFlex').onclick = () => { if (PS.on && PS.phase === 'ten1') doFlex(); };
+  $('psGloria').onclick = () => psGloria();
+  $('psNext').onclick = () => { if (PS.on && PS.phase !== 'between') { psClearAuto(); pieceEnd(); } };
+  $('antBtn').onclick = () => {
+    if (!piece) return;
+    if (player.playing) { player.stop(); $('antBtn').textContent = 'Tocar la antífona'; return; }
+    $('antBtn').textContent = 'Detener la antífona';
+    player.onEnd = () => { $('antBtn').textContent = 'Tocar la antífona'; };
+    player.play(0);
+  };
+}
+function segSet(id, v) { $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
+function fillHours() { const cur = $('lhHour').value; $('lhHour').innerHTML = hourOptions($('lhDay').value).map(([k, n]) => `<option value="${k}">${n}</option>`).join(''); if (cur) $('lhHour').value = cur; }
+function syncMode() {
+  $('lhBox').style.display = PSET.mode === 'lh' ? '' : 'none';
+  $('freeBox').style.display = PSET.mode === 'free' ? '' : 'none';
+  $('pasteWrap').style.display = PSET.src === 'paste' ? '' : 'none';
+  $('lhSrcHelp').textContent = {
+    book: 'Leés de tu breviario o de tu aplicación; el órgano te sigue con tus toques.',
+    paste: 'Copiá la Hora del día de tu breviario digital y pegala acá: tomo los salmos, sus asteriscos y las antífonas. Queda guardada solo en este dispositivo.',
+    lat: 'Texto latino de la Vulgata (dominio público). Algunos salmos se rezan por partes y acá aparecen completos.',
+  }[PSET.src];
+  syncCustom();
+}
+function pasteStat() {
+  const ps = parseHour($('lhPaste').value);
+  $('pasteStat').textContent = $('lhPaste').value.trim() ? (ps.length ? `Encontré ${ps.length} salmo${ps.length > 1 ? 's' : ''} o cántico${ps.length > 1 ? 's' : ''}: ${ps.map(p => p.title).join(' · ')}.` : 'No encontré salmos con asteriscos. Revisá que el texto copiado incluya los títulos («Salmo 62…») y los versos con *.') : '';
+}
+async function psOpen() {
+  try { await Promise.all([getLH(), psLoadTexts(), getGloss().catch(() => null)]); } catch (e) { $('vn').textContent = 'No pude traer el salterio. Probá de nuevo en un rato.'; return; }
+  pasteStat();
+  if (!PS.on) renderVerse();
+}
+async function psLoadTexts() {
+  if (DATA.psalms && $('ptext').options.length > 2) return;
+  const ps = await getPsalms();
+  $('ptext').innerHTML = '<optgroup label="Cánticos">' + ps.filter(x => x.k[0] === 'c').map(x => `<option value="${x.k}">${esc(x.t)}</option>`).join('') + '</optgroup><optgroup label="Salterio">' + ps.filter(x => x.k[0] === 'p').map(x => `<option value="${x.k}">${esc(x.t)}</option>`).join('') + '</optgroup><option value="custom">Mi texto (pegar)</option>';
+  $('ptext').value = ps.some(x => x.k === PSET.text) || PSET.text === 'custom' ? PSET.text : 'p116';
+  syncCustom();
+}
+function syncCustom() { $('customwrap').style.display = $('ptext').value === 'custom' ? 'block' : 'none'; }
+function fillTerms(pref) {
+  const T = ORG.TONES[$('tone').value];
+  $('term').innerHTML = Object.keys(T.terms).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  if (pref && T.terms[pref]) $('term').value = pref;
+}
+function psSave() {
+  Object.assign(PSET, { tone: $('tone').value, term: $('term').value, text: $('ptext').value, custom: $('custom').value, paste: $('lhPaste').value });
+  for (const k of ['gloria', 'gloriaLat', 'twoTap', 'inton', 'solemn', 'auto']) PSET[k] = $(k).checked;
+  store.set('psalm3', PSET);
+}
+function suggestTerm(auto) {
+  if (!piece || !piece.p.notes.length) { $('termhint').textContent = ''; $('anthint').textContent = 'Cargá una antífona en la partitura para tocarla antes y después del salmo.'; return; }
+  $('anthint').textContent = 'Antífona cargada: ' + piece.title + (piece.mode ? ' (modo ' + ROMAN[piece.mode] + ')' : '') + '.';
+  const key = $('tone').value;
+  if (piece.mode && ORG.TONE_MODE[key] === piece.mode) {
+    const first = piece.p.notes[0].semi;
+    let best = null, bd = Infinity;
+    for (const k of Object.keys(ORG.TONES[key].terms)) {
+      const tn = ORG.buildTone(key, k, false);
+      const dd = Math.abs(tn.term[tn.term.length - 1].n.semi - first);
+      if (dd < bd) { bd = dd; best = k; }
+    }
+    if (best && auto) { $('term').value = best; psSave(); }
+    $('termhint').textContent = best ? `Para empalmar con la antífona conviene la terminación ${best}.` : '';
+  } else $('termhint').textContent = piece.mode ? `La antífona está en modo ${ROMAN[piece.mode]}: lo habitual es el tono ${piece.mode}.` : '';
+}
+const withGloria = v => v.length && $('gloria').checked ? v.concat(GLORIA[$('gloriaLat').checked ? 'la' : 'es'].map(l => ORG.splitVerse(l))) : v;
+function buildQueue() {
+  if (PSET.mode === 'free') {
+    const k = $('ptext').value;
+    let lines = k === 'custom' ? $('custom').value.split('\n') : ((DATA.psalms || []).find(x => x.k === k) || { v: [] }).v;
+    lines = lines.map(s => s.trim()).filter(Boolean);
+    const title = k === 'custom' ? 'Mi texto' : ((DATA.psalms || []).find(x => x.k === k) || { t: '' }).t;
+    return [{ label: title, tone: $('tone').value, term: $('term').value, solemn: $('solemn').checked, verses: lines.length ? withGloria(lines.map(l => ORG.splitVerse(l))) : [], free: true }];
+  }
+  const items = lhItems();
+  const pasted = PSET.src === 'paste' ? parseHour($('lhPaste').value) : [];
+  return items.map((it, i) => {
+    const [tone, term] = it.tk.split('|');
+    let verses = null, label = it.r, ant = '';
+    if (PSET.src === 'lat' && it.k && LH.t[it.k]) verses = withGloria(LH.t[it.k].map(l => ORG.splitVerse(l)));
+    if (PSET.src === 'paste' && pasted[i]) { verses = withGloria(pasted[i].verses); ant = pasted[i].ant; label = pasted[i].title; }
+    return { label, ref: it.r, ant, tone, term: ORG.TONES[tone].terms[term] ? term : Object.keys(ORG.TONES[tone].terms)[0], solemn: $('solemn').checked || !!it.ev, verses, slot: it.slot, part: PSET.src === 'lat' && it.part };
+  });
+}
+function renderOrder() {
+  const items = lhItems();
+  const opts = TONE_OPTS();
+  $('lhOrder').innerHTML = items.map((it, i) => `<li data-i="${i}" class="${PS.on && PS.qi === i ? 'on' : ''}"><span>${esc(it.r)}${PSET.src === 'lat' && it.part ? '<small>en latín, el salmo completo</small>' : PSET.src === 'lat' && !it.k ? '<small>sin texto latino: leelo de tu libro</small>' : ''}</span><select data-slot="${esc(it.slot)}" aria-label="Tono">${opts.map(([v, l]) => `<option value="${esc(v)}"${v === it.tk ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></li>`).join('') || '<li>Elegí semana, día y Hora.</li>';
+}
+function psReset() { if (PS.on) psEnd(); renderVerse(); }
+
+/* --- motor de la salmodia --- */
+function psStart(from = 0) {
+  organ.init(); organ.levels();
+  if (player.playing) player.stop();
+  PS.q = buildQueue();
+  if (!PS.q.length) { $('vn').textContent = 'No hay nada para cantar en esa Hora.'; return; }
+  if (PS.q.every(x => x.verses && !x.verses.length)) { $('vn').textContent = 'No hay versos: pegá un texto o elegí otro.'; return; }
+  PS.on = true; PS.qi = from; PS.busy = 0;
+  wake(true);
+  startPiece();
+}
+function startPiece() {
+  const it = PS.it = PS.q[PS.qi];
+  PS.tone = ORG.buildTone(it.tone, it.term, it.solemn);
+  PS.verses = it.verses && it.verses.length ? it.verses : null;
+  const linked = it.free && piece && piece.mode && piece.mode === PS.tone.mode && piece.doMidi != null;
+  PS.doMidi = linked ? piece.doMidi : doMidiFor(PS.tone.allNotes);
+  const [lo, hi] = rangeOf(PS.tone.allNotes);
+  PS.vc = voicer(PS.doMidi + Math.round((lo + hi) / 2));
+  PS.v = 0; PS.glEnd = -1;
+  $('psStatus').textContent = linked ? 'A la altura de la antífona' : `Tono ${TONE_LABEL[it.tone]}, terminación ${it.term}`;
+  psStartVerse();
+}
+function psBreath(beats) { return beats * breathK() * 60 / S.tempo * (1 + (Math.random() - 0.3) * 0.25 * S.human / 100); }
+function psDrone() { return ORG.droneFor(PS.tone.allNotes, PS.tone.mode, { 1: 2, 2: 2, 3: 4, 4: 4, 5: 5, 6: 5, 7: 7, 8: 7 }[PS.tone.mode]); }
+function psChord(c, t) {
+  const pl = PS.vc.place(S.acc === 'drone' ? psDrone() : c, PS.doMidi);
+  if (S.acc === 'none') snd.chord(null, null, t); else snd.chord(pl.v, pl.b, t);
+}
+function psHold(item) {
+  const t = Math.max(organ.ctx.currentTime + 0.03, PS.busy);
+  psChord(item.c, t);
+  snd.melody(PS.doMidi + item.n.semi, t, null);
+}
+function psSeq(items, endHold) {
+  const spb = 60 / S.tempo;
+  let t = Math.max(organ.ctx.currentTime + 0.05, PS.busy), lastC = null;
+  items.forEach((it, j) => {
+    const H = S.human / 100, d = (it.n.dur || 1) * spb * (1 + (Math.random() - 0.5) * 0.08 * H + (j >= items.length - 2 && endHold ? 0.12 * H * (j - items.length + 3) : 0));
+    if (it.c !== lastC) { psChord(it.c, t); lastC = it.c; }
+    const nx = items[j + 1], same = nx && nx.n.semi === it.n.semi, isLast = j === items.length - 1;
+    snd.melody(PS.doMidi + it.n.semi, t, isLast && endHold ? null : t + d * (same ? 0.86 : 0.97));
+    t += d;
+  });
+  PS.busy = t;
+}
+const curVerse = () => {
+  if (PS.verses) return PS.verses[PS.v];
+  if (PS.glEnd > 0 && PS.v >= PS.glEnd - 2) return ORG.splitVerse(GLORIA[$('gloriaLat').checked ? 'la' : 'es'][PS.v - (PS.glEnd - 2)]);
+  return { flex: null, a: '', b: '' };
+};
+function psStartVerse() {
+  psClearAuto();
+  const V = curVerse();
+  PS.flexDone = !V.flex;
+  const doInto = PS.v === 0 || $('inton').checked;
+  if (doInto && PS.tone.into.length) psSeq(PS.tone.into, false);
+  psHold(PS.tone.tenor);
+  PS.phase = 'ten1';
+  renderVerse();
+  psAutoPlan(V, doInto);
+}
+function doFlex() {
+  psHold(PS.tone.flex);
+  PS.flexDone = true;
+  const spb = 60 / S.tempo;
+  clearTimeout(PS.flexT);
+  PS.flexT = setTimeout(() => { if (PS.on && PS.phase === 'ten1') psHold(PS.tone.tenor); }, spb * 1500);
+  renderVerse();
+  psAutoPlan(curVerse(), false, spb * 1.5);
+}
+function nextVerse() {
+  PS.v++;
+  if (PS.verses ? PS.v >= PS.verses.length : PS.glEnd > 0 && PS.v >= PS.glEnd) { pieceEnd(); return; }
+  psStartVerse();
+}
+function pieceEnd() {
+  psClearAuto();
+  snd.all(Math.max(organ.ctx.currentTime, PS.busy) + 0.7);
+  PS.busy = 0;
+  PS.qi++;
+  if (PS.qi >= PS.q.length) { psEnd(true); return; }
+  PS.phase = 'between';
+  renderVerse();
+}
+function psGloria() {
+  if (!PS.on || PS.phase === 'between') return;
+  if (PS.verses) {
+    const g = PS.verses.length - 2;
+    if ($('gloria').checked && g > PS.v) { psClearAuto(); PS.v = g - 1; nextVerse(); }
+    return;
+  }
+  PS.glEnd = (PS.phase === 'ten1' ? PS.v : PS.v + 1) + 2;
+  renderVerse();
+}
+function psAdvance() {
+  if (!PS.on) {
+    if (!LH && PSET.mode === 'lh') { $('vn').textContent = 'Trayendo el salterio…'; psOpen().then(() => LH && psStart()); return; }
+    if (PSET.mode === 'free' && !DATA.psalms && $('ptext').value !== 'custom') { psLoadTexts().then(() => psStart()); return; }
+    psStart(); return;
+  }
+  organ.init(); psClearAuto();
+  const two = $('twoTap').checked;
+  switch (PS.phase) {
+    case 'between': startPiece(); return;
+    case 'ten1':
+      if (!PS.flexDone) { doFlex(); return; }
+      psSeq(PS.tone.med, !two);
+      if (two) { PS.busy += psBreath(0.8); psHold(PS.tone.tenor2); PS.phase = 'ten2'; } else PS.phase = 'med';
+      break;
+    case 'med': PS.busy = Math.max(PS.busy, organ.ctx.currentTime) + psBreath(0.5); psHold(PS.tone.tenor2); PS.phase = 'ten2'; break;
+    case 'ten2':
+      psSeq(PS.tone.term, !two);
+      if (two) { PS.busy += psBreath(1.1); nextVerse(); return; }
+      PS.phase = 'term'; break;
+    case 'term': nextVerse(); return;
+  }
+  renderVerse();
+  psAutoPlan(curVerse());
+}
+function psClearAuto() { clearTimeout(PS.autoT); PS.autoT = null; }
+function psAutoPlan(V, doInto, extra = 0) {
+  if (!$('auto').checked || !PS.on || !PS.verses) return;
+  const spb = 60 / S.tempo, wait = Math.max(0, PS.busy - organ.ctx.currentTime);
+  const nMed = PS.tone.med.length, nTerm = PS.tone.term.length;
+  let sec;
+  switch (PS.phase) {
+    case 'ten1':
+      if (!PS.flexDone) sec = wait + Math.max(1, ORG.countSyl(V.flex) - 1) * spb;
+      else sec = wait + extra + Math.max(1, ORG.countSyl(V.a) - nMed - (doInto && !V.flex ? PS.tone.into.length : 0)) * spb;
+      break;
+    case 'med': sec = wait + spb * 0.9; break;
+    case 'ten2': sec = wait + Math.max(1, ORG.countSyl(V.b) - nTerm) * spb; break;
+    case 'term': sec = wait + spb * 1.6; break;
+    default: return;
+  }
+  PS.autoT = setTimeout(() => psAdvance(), sec * 1000);
+}
+function psEnd(done) {
+  psClearAuto(); clearTimeout(PS.flexT);
+  PS.on = false; PS.phase = 'idle';
+  if (organ.ctx) snd.all(Math.max(organ.ctx.currentTime, PS.busy) + (done ? 0.9 : 0));
+  PS.busy = 0;
+  wake(false);
+  renderVerse(done);
+}
+function psGiveTone() {
+  organ.init(); organ.levels();
+  if (!PS.on) {
+    const q = buildQueue(); if (!q.length) return;
+    const it = q[0];
+    PS.tone = ORG.buildTone(it.tone, it.term, it.solemn);
+    PS.doMidi = doMidiFor(PS.tone.allNotes);
+    const [lo, hi] = rangeOf(PS.tone.allNotes);
+    PS.vc = voicer(PS.doMidi + Math.round((lo + hi) / 2));
+  }
+  const t = organ.ctx.currentTime + 0.03;
+  psChord(PS.tone.tenor.c, t);
+  snd.melody(PS.doMidi + PS.tone.tenor.n.semi, t, t + 2.5);
+  if (!PS.on) setTimeout(() => !PS.on && snd.all(), 2600);
+}
+function renderVerse(done) {
+  const st = $('steps');
+  if (PSET.mode === 'lh') renderOrder();
+  const lat = (PSET.mode === 'lh' && PSET.src === 'lat') || (PSET.mode === 'free' && $('ptext').value !== 'custom') || (PS.on && PS.verses && PS.glEnd === -1 && $('gloriaLat').checked && PS.v >= PS.verses.length - 2 && $('gloria').checked);
+  const tx = s => lat ? glossHTML(s) : esc(s);
+  ['vflex', 'va', 'vb'].forEach(id => $(id).classList.toggle('glossed', lat && S.gloss));
+  const setTxt = (V, on) => {
+    $('vflex').innerHTML = V && V.flex ? tx(V.flex) + ' <span class="mk">†</span>' : '';
+    $('vflex').style.display = V && V.flex ? '' : 'none';
+    $('va').innerHTML = V && V.a ? tx(V.a) + ' <span class="mk">*</span>' : '';
+    $('vb').innerHTML = V ? tx(V.b) : '';
+    $('vflex').classList.toggle('on', !!on && PS.phase === 'ten1' && !PS.flexDone);
+    $('va').classList.toggle('on', !!on && ((PS.phase === 'ten1' && PS.flexDone) || PS.phase === 'med'));
+    $('vb').classList.toggle('on', !!on && (PS.phase === 'ten2' || PS.phase === 'term'));
+  };
+  $('vant').textContent = '';
+  if (!PS.on) {
+    $('advance').textContent = done ? 'Volver a empezar' : 'Empezar';
+    st.innerHTML = '';
+    if (PSET.mode === 'lh') {
+      const items = lhItems();
+      const hn = $('lhHour').selectedOptions[0] ? $('lhHour').selectedOptions[0].textContent : '';
+      $('vn').textContent = done ? 'Terminó la salmodia. Seguís con la lectura breve.' : LH ? `${hn} · ${$('lhDay').selectedOptions[0].textContent.toLowerCase()}, semana ${$('lhWeek').value} · ${items.length} salmos y cánticos` : 'Trayendo el salterio…';
+      setTxt(null); $('va').textContent = items[0] ? items[0].r : '';
+      $('va').classList.add('on');
+      return;
+    }
+    const q = buildQueue()[0];
+    $('vn').textContent = done ? 'Salmo terminado. Si hay antífona, es el momento de repetirla.' : q.verses.length ? `${q.verses.length} versos${$('gloria').checked ? ' con el Gloria' : ''}. Tono ${TONE_LABEL[q.tone]}, terminación ${q.term}.` : 'Elegí un texto o pegá el tuyo.';
+    setTxt(q.verses[0], false);
+    return;
+  }
+  const it = PS.it;
+  if (PS.phase === 'between') {
+    const nx = PS.q[PS.qi];
+    $('vn').textContent = `Sigue: ${nx.label}`;
+    $('vant').textContent = nx.ant ? 'Ant. ' + nx.ant : '';
+    setTxt(null); $('va').textContent = 'Cantá la antífona y tocá para empezar.'; $('va').classList.add('on');
+    $('advance').textContent = 'Empezar ' + nx.label.replace(/ ·.*/, '');
+    st.innerHTML = '';
+    return;
+  }
+  const V = curVerse();
+  const isG = PS.verses ? $('gloria').checked && PS.v >= PS.verses.length - 2 : PS.glEnd > 0 && PS.v >= PS.glEnd - 2;
+  $('vn').textContent = `${it.label} · verso ${PS.v + 1}${PS.verses ? ' de ' + PS.verses.length : ''}${isG ? ' · Gloria' : ''}${it.part ? ' · texto completo' : ''}`;
+  if (PS.v === 0 && it.ant) $('vant').textContent = 'Ant. ' + it.ant;
+  if (PS.verses || isG) setTxt(V, true);
+  else {
+    setTxt(null);
+    $('va').textContent = PS.phase === 'ten1' ? (PS.flexDone ? 'Primera mitad del verso… tocá al llegar al asterisco.' : 'Primera mitad…') : 'Segunda mitad… tocá al terminar el verso.';
+    $('va').classList.add('on');
+  }
+  const two = $('twoTap').checked;
+  const order = two ? ['ten1', 'ten2'] : ['ten1', 'med', 'ten2', 'term'];
+  const pos = order.indexOf(PS.phase);
+  st.innerHTML = order.map((_, i) => `<i class="${i <= pos ? 'on' : ''}"></i>`).join('');
+  const last = PS.verses ? PS.v === PS.verses.length - 1 : PS.glEnd > 0 && PS.v === PS.glEnd - 1;
+  let lbl = { ten1: two ? 'Asterisco *' : 'Mediante', med: 'Segunda mitad', ten2: two ? (last ? 'Final del salmo' : 'Fin del verso') : 'Cadencia final', term: last ? 'Terminar el salmo' : 'Próximo verso' }[PS.phase];
+  if (PS.phase === 'ten1' && !PS.flexDone) lbl = 'Flexa †';
+  $('advance').textContent = ($('auto').checked && PS.verses ? 'Avanza solo · ' : '') + lbl;
+}
+
+/* ============ misal: calendario ============ */
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const sameD = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const weeks = (a, b) => Math.round((b - a) / 6048e5);
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo - 1, da);
+}
+function advent1(y) { const x = new Date(y, 11, 25); return addD(x, -(x.getDay() || 7) - 21); }
+const ORDW = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth'];
+function otKey(n) {
+  if (n <= 20) return ORDW[n] + ' Sunday';
+  if (n === 30) return 'Thirtieth Sunday';
+  const t = n < 30 ? 'Twenty' : 'Thirty', u = ORDW[n % 10].toLowerCase();
+  return `${t}­${u} Sunday`;
+}
+function sundayKey(s) {
+  const y = s.getFullYear(), A1 = advent1(y), E = easter(y);
+  const md = (m, d) => s.getMonth() === m - 1 && s.getDate() === d;
+  if (s >= A1) { const n = weeks(A1, s) + 1; if (n <= 4) return [['First', 'Second', 'Third', 'Fourth'][n - 1] + ' Sunday of Advent']; }
+  if (md(12, 25)) return ['Nativity Mass at Day'];
+  if (s.getMonth() === 11 && s.getDate() > 25) return ['Holy Family'];
+  if (md(1, 1)) return ['Blessed Virgin Mary'];
+  if (s.getMonth() === 0 && s.getDate() <= 5) return [null, 'II Domingo de Navidad'];
+  if (md(1, 6)) return ['Epiphany'];
+  const ep = new Date(y, 0, 6), bap = addD(ep, 7 - ep.getDay());
+  if (sameD(s, bap)) return ['Baptism of the Lord'];
+  const ash = addD(E, -46);
+  if (s > bap && s < ash) {
+    if (md(2, 2)) return ['Presentation of the Lord'];
+    return [otKey(weeks(bap, s) + 1)];
+  }
+  if (s > ash && s < E) { const n = weeks(addD(ash, 4), s) + 1; return n <= 5 ? [['First', 'Second', 'Third', 'Fourth', 'Fifth'][n - 1] + ' Sunday in Lent'] : ['Palm Sunday']; }
+  if (sameD(s, E)) return ['Easter Sunday'];
+  const n = weeks(E, s) + 1;
+  if (n >= 2 && n <= 6) return [['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'][n] + ' Sunday of Easter'];
+  if (n === 7) return ['Ascension of the Lord'];
+  if (n === 8) return ['Pentecost'];
+  if (n === 9) return ['Most Holy Trinity'];
+  if (n === 10) return ['Body and Blood of Christ'];
+  const ck = addD(A1, -7);
+  if (sameD(s, ck)) return ['Christ the King'];
+  const fixed = [[6, 24, 'Nativity of John the Baptist'], [6, 29, 'Saints Peter and Paul'], [8, 6, 'Transfiguration of the Lord'], [8, 15, 'Assumption of the Blessed Virgin Mary'], [9, 14, 'Exaltation of the Holy Cross'], [11, 1, 'Solemnity of All Saints'], [11, 2, 'Commemoration of the Faithful Departed']];
+  for (const [m, d, k] of fixed) if (md(m, d)) return [k];
+  return [otKey(34 - weeks(s, ck))];
+}
+function cycleOf(s) { const y = s >= advent1(s.getFullYear()) ? s.getFullYear() + 1 : s.getFullYear(); return 'CAB'[y % 3]; }
+const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function itemBtns(items, cyc) {
+  return items.map(([lbl, v]) => {
+    let list = v, note = '';
+    if (!Array.isArray(v)) {
+      list = v[cyc] || v.A || Object.values(v)[0];
+      const others = Object.keys(v).filter(k => k !== cyc && JSON.stringify(v[k]) !== JSON.stringify(list));
+      note = ` (ciclo ${v[cyc] ? cyc : Object.keys(v)[0]})`;
+      if (!others.length) note = '';
+    }
+    return list.map(([id, inc]) => `<button class="item" data-id="${id}" data-t="${esc(inc)}"><small>${esc(lbl)}${esc(note)}</small><b>${esc(inc)}</b></button>`).join('');
+  }).join('');
+}
+async function misalSetup() {
+  let P;
+  try { P = await getPropers(); } catch (e) { $('hoy').innerHTML = '<p class="empty">No pude traer el misal. Probá de nuevo en un rato.</p>'; return; }
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const sun = today.getDay() === 0 ? today : addD(today, 7 - today.getDay());
+  const [key, alt] = sundayKey(sun);
+  const day = key && P.days.find(d => d.k === key);
+  const cyc = cycleOf(sun);
+  const when = (sameD(sun, today) ? 'Hoy, domingo ' : 'Próximo domingo, ') + sun.getDate() + ' de ' + MES[sun.getMonth()];
+  $('hoy').innerHTML = `<p class="eyebrow sc">${esc(when)} · ciclo ${cyc}</p><h2>${esc(day ? day.d : alt || 'Domingo')}</h2>` +
+    (day ? `<p class="meta">El propio gregoriano de la misa. Tocá una pieza para abrirla en la partitura.</p><div class="items">${itemBtns(day.i, cyc)}</div>` : '<p class="meta">Para este domingo no hay propio cargado en los datos; buscalo en la biblioteca por su introito.</p>');
+  const seasons = [];
+  P.days.forEach(d => { let g = seasons.find(s => s.n === d.s); if (!g) seasons.push(g = { n: d.s, d: [] }); g.d.push(d); });
+  $('days').innerHTML = seasons.map(s => `<p class="season">${esc(s.n)}</p>` + s.d.map(d => `<details class="day"><summary>${esc(d.d)}</summary><div class="items">${itemBtns(d.i, cyc)}</div></details>`).join('')).join('');
+  $('masses').innerHTML = P.masses.map(m => `<details class="day"><summary>${esc(m.t)}${m.n ? ' · <i>' + esc(m.n) + '</i>' : ''}<br><small style="color:var(--mute);font:15px 'Alegreya Sans',sans-serif">${esc(m.s)}</small></summary><div class="items">${m.i.map(([lbl, id, nm]) => `<button class="item" data-id="${id}" data-t="${esc(lbl + (nm && nm !== lbl ? ' · ' + nm : ''))}"><small>${esc(lbl)}</small><b>${esc(nm || lbl)}</b></button>`).join('')}</div></details>`).join('');
+}
+
+/* ============ biblioteca ============ */
+const GENRES = [['all', 'Todo'], ['an', 'Antífonas'], ['hy', 'Himnos'], ['re', 'Responsorios'], ['in', 'Introitos'], ['gr', 'Graduales'], ['al', 'Aleluyas'], ['tr', 'Tractos'], ['of', 'Ofertorios'], ['co', 'Comuniones'], ['ord', 'Ordinario'], ['se', 'Secuencias'], ['ps', 'Salmos y cánticos']];
+const GROUP = { ord: new Set(['ky', 'gl', 'cr', 'sa', 'ag', 'or']), re: new Set(['re', 'rb']), ps: new Set(['ps', 'ca']) };
+let filt = 'all', shownN = 60, lastHits = [];
+function libSetup() {
+  const groups = {};
+  FEATURED.forEach((f, i) => (groups[f.g] = groups[f.g] || []).push(i));
+  $('feat').innerHTML = '<h3>Para empezar</h3>' + Object.entries(groups).map(([g, idx]) => `<p class="season">${esc(g)}</p><div class="cards">${idx.map(i => {
+    const f = FEATURED[i];
+    return `<button class="card" data-f="${i}"><div><b>${esc(f.t)}</b><span>${esc(f.s || ' ')}</span></div><em>${f.m ? 'Modo ' + ROMAN[+f.m[0]] : ''}</em></button>`;
+  }).join('')}</div>`).join('');
+  $('feat').onclick = e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    const f = FEATURED[+b.dataset.f];
+    go('pieza');
+    loadPiece(f.gabc, { id: f.id, title: f.t, mode: f.m, sub: f.s, user: true });
+  };
+  $('filters').innerHTML = GENRES.map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('');
+  $('filters').onclick = e => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    filt = b.dataset.k;
+    $('filters').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    search();
+  };
+  $('fmode').innerHTML += [1, 2, 3, 4, 5, 6, 7, 8].map(m => `<option value="${m}">Modo ${ROMAN[m]}</option>`).join('');
+  let deb;
+  $('q').oninput = () => { clearTimeout(deb); deb = setTimeout(search, 220); };
+  $('fmode').onchange = $('fbook').onchange = () => search();
+  $('moreBtn').onclick = () => { shownN += 60; drawHits(); };
+  const open = e => {
+    const b = e.target.closest('[data-id]'); if (!b) return;
+    loadById(+b.dataset.id, { title: b.dataset.t || '', book: +($('fbook').value || 0) || undefined });
+  };
+  $('res').onclick = open;
+  $('ess').onclick = open;
+  $('mine').onclick = e => {
+    const b = e.target.closest('[data-r]'); if (!b) return;
+    const [list, i] = b.dataset.r.split(':');
+    const r = (list === 's' ? getSaved() : store.get('recent', []))[+i];
+    if (!r) return;
+    if (r.id) loadById(r.id, { title: r.title });
+    else if (r.gabc) { go('pieza'); loadPiece(r.gabc, Object.assign({}, r, { user: true })); }
+  };
+  $('v-misal').onclick = e => {
+    const b = e.target.closest('[data-id]'); if (!b) return;
+    loadById(+b.dataset.id, { title: b.dataset.t });
+  };
+}
+function drawEss() {
+  const d = DATA.idx; if (!d || !d.ess) return;
+  const card = ([id, label]) => { const m = d.byId.get(id); return m ? `<button class="card" data-id="${id}" data-t="${esc(label)}"><div><b>${esc(label)}</b><span>${esc(srcLabel(m) || PART[m[2]] || '')}</span></div><em>${/^[1-8]/.test(m[3]) ? 'Modo ' + ROMAN[+String(m[3])[0]] : ''}</em></button>` : ''; };
+  $('ess').innerHTML = '<h3>Lo esencial · Iubilate Deo</h3><p class="hint">El repertorio mínimo que Pablo VI envió a todos los obispos en 1974 para que los fieles lo supieran cantar.</p><div class="cards">' + d.ess.jd.map(card).join('') + '</div><h3>Los más cantados</h3><div class="cards">' + d.ess.fam.map(card).join('') + '</div>';
+}
+function drawMine() {
+  const sv = getSaved(), rc = store.get('recent', []);
+  const card = (r, l, i) => `<button class="card" data-r="${l}:${i}"><div><b>${esc(r.title)}</b><span>${esc([PART[r.part] || '', r.src || r.sub || ''].filter(Boolean).join(' · ') || ' ')}</span></div><em>${r.mode && /^[1-8]/.test(r.mode) ? 'Modo ' + ROMAN[+String(r.mode)[0]] : ''}</em></button>`;
+  $('mine').innerHTML = (sv.length ? '<h3 style="margin-top:0">Guardadas</h3><div class="cards">' + sv.map((r, i) => card(r, 's', i)).join('') + '</div>' : '') +
+    (rc.length ? '<h3' + (sv.length ? '' : ' style="margin-top:0"') + '>Recientes</h3><div class="cards">' + rc.slice(0, 6).map((r, i) => card(r, 'r', i)).join('') + '</div>' : '');
+}
+let libReady = false;
+async function libOpen() {
+  drawMine();
+  if (libReady) return;
+  if (!DATA.idx) $('qstat').textContent = 'Trayendo el índice de la biblioteca…';
+  try {
+    const d = await getIndex(got => { $('qstat').textContent = `Trayendo el índice… ${(got / 1048576).toFixed(1)} MB`; });
+    $('fbook').innerHTML = '<option value="">Todos los libros</option>' + d.b.map(b => `<option value="${b.id}">${esc(b.t)}${b.y ? ' (' + b.y + ')' : ''} · ${b.n}</option>`).join('');
+    $('libcount').textContent = `${d.m.length.toLocaleString('es-AR')} transcripciones de GregoBase en dominio público, de ${d.b.length} libros: el Graduale Romanum, el Liber Usualis, los antifonarios, el Liber Hymnarius y más.`;
+    $('qstat').textContent = 'Buscá por texto o elegí un libro para recorrerlo en orden de página.';
+    libReady = true;
+    drawEss();
+    search();
+  } catch (e) { $('qstat').textContent = 'No pude traer la biblioteca. Probá de nuevo en un rato.'; }
+}
+function search() {
+  const d = DATA.idx; if (!d) return;
+  const q = norm($('q').value).trim(), mode = $('fmode').value, book = +$('fbook').value || 0;
+  const terms = q.split(/\s+/).filter(Boolean);
+  if (!terms.length && filt === 'all' && !mode && !book) { lastHits = []; drawHits(); $('qstat').textContent = 'Buscá por texto o elegí un libro para recorrerlo en orden de página.'; $('feat').style.display = $('ess').style.display = ''; return; }
+  $('feat').style.display = $('ess').style.display = 'none';
+  let hits = d.m.filter(m => {
+    if (filt !== 'all' && !(GROUP[filt] ? GROUP[filt].has(m[2]) : m[2] === filt)) return false;
+    if (mode && String(m[3])[0] !== mode) return false;
+    if (book && !m[5].some(s => s[0] === book)) return false;
+    return terms.every(t => m.k.includes(t));
+  });
+  if (!book) hits.sort((a, b) => (b[7] || 0) - (a[7] || 0));
+  if (book) {
+    const pg = m => { const s = m[5].find(x => x[0] === book); const n = parseFloat(s[1]); return [isNaN(n) ? 1e9 : n, s[2] || 0]; };
+    hits = hits.map(m => [pg(m), m]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]).map(x => x[1]);
+  }
+  lastHits = hits; shownN = 60;
+  $('qstat').textContent = hits.length ? `${hits.length.toLocaleString('es-AR')} pieza${hits.length > 1 ? 's' : ''}.` : 'Nada con esos filtros. Probá con el comienzo del texto latino.';
+  drawHits();
+}
+function drawHits() {
+  const d = DATA.idx, book = +$('fbook').value || 0;
+  $('res').innerHTML = lastHits.slice(0, shownN).map(m => {
+    const sub = [PART[m[2]] || m[2], book ? 'p. ' + (m[5].find(s => s[0] === book) || [0, ''])[1] : srcLabel(m)].filter(Boolean).join(' · ');
+    return `<button class="card" data-id="${m[0]}"><div><b>${esc(m[1])}</b><span>${esc(sub)}</span></div><em>${/^[1-8]/.test(m[3]) ? 'Modo ' + ROMAN[+String(m[3])[0]] : ''}</em></button>`;
+  }).join('');
+  $('moreBtn').style.display = lastHits.length > shownN ? '' : 'none';
+}
+
+/* ============ escribir ============ */
+const ED = store.get('editor', { syls: [{ t: '', n: '' }] });
+const LOW = [['do', 'a'], ['re', 'b'], ['mi', 'c'], ['fa', 'd'], ['sol', 'e'], ['la', 'f'], ['si', 'g']];
+const HIGH = [['do', 'h'], ['re', 'i'], ['mi', 'j'], ['fa', 'k'], ['sol', 'l'], ['la', 'm'], ['si♭', 'gx']];
+function edGabc() {
+  const parts = ED.syls.filter(s => s.t || s.n).map(s => ({ t: s.t.replace(/-$/, ''), join: /-$/.test(s.t), n: s.n }));
+  let out = '(c3)';
+  parts.forEach((p, i) => { out += (i === 0 || !parts[i - 1].join ? ' ' : '') + p.t + '(' + p.n + ')'; });
+  return out;
+}
+function edRender() { renderScore($('edprev'), ORG.parseGabc(edGabc())); store.set('editor', ED); }
+function edSetup() {
+  const key = ([l, c]) => `<button data-c="${c}">${l}</button>`;
+  $('klow').innerHTML = LOW.map(key).join('');
+  $('khigh').innerHTML = HIGH.map(key).join('');
+  const mods = [['.', 'Nota larga'], [',', 'Respiro'], [';', 'Media pausa'], [':', 'Fin de frase'], ['::', 'Final'], ['undo', 'Deshacer'], ['clear', 'Empezar de nuevo'], ['send', 'Pasar al código']];
+  $('kmods').innerHTML = mods.map(([c, l]) => `<button data-m="${c}">${l}</button>`).join('');
+  const cur = () => ED.syls[ED.syls.length - 1];
+  $('ksyl').value = cur().t;
+  $('ksyl').oninput = () => { cur().t = $('ksyl').value; edRender(); };
+  $('klow').onclick = $('khigh').onclick = e => {
+    const b = e.target.closest('[data-c]'); if (!b) return;
+    organ.init(); organ.levels();
+    const code = b.dataset.c === 'gx' ? 'gxg' : b.dataset.c;
+    cur().n += code;
+    const sem = ORG.parseGabc('(c3) x(' + code + ')').notes[0];
+    if (sem) { const t = organ.ctx.currentTime + 0.02; snd.melody(57 + sem.semi, t, t + 0.5, S.stops.some(id => STOP[id].d === 'II' && !STOP[id].trem) ? null : ['chim8']); }
+    edRender();
+  };
+  $('knext').onclick = () => { ED.syls.push({ t: '', n: '' }); $('ksyl').value = ''; $('ksyl').focus(); edRender(); };
+  $('kmods').onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    const m = b.dataset.m;
+    if (m === '.') { if (cur().n) cur().n += '.'; }
+    else if ([',', ';', ':', '::'].includes(m)) { ED.syls.push({ t: '', n: m }); ED.syls.push({ t: '', n: '' }); $('ksyl').value = ''; }
+    else if (m === 'undo') { const c = cur(); if (c.n) c.n = c.n.replace(/(gxg|[a-m]\.?|\.)$/, ''); else if (ED.syls.length > 1) { ED.syls.pop(); $('ksyl').value = cur().t; } }
+    else if (m === 'clear') { ED.syls = [{ t: '', n: '' }]; $('ksyl').value = ''; }
+    else if (m === 'send') { $('gabc').value = edGabc(); $('gtitle').value = $('gtitle').value || 'Mi canto'; $('gstat').textContent = 'Listo: el código quedó a la izquierda. Tocá «Llevar a la partitura».'; }
+    edRender();
+  };
+  edRender();
+  $('gplay').onclick = () => {
+    const g = $('gabc').value.trim();
+    if (!g) { $('gstat').textContent = 'Pegá primero un código GABC.'; return; }
+    const p = ORG.parseGabc(g);
+    if (!p.notes.length) { $('gstat').textContent = 'No encontré notas. El GABC lleva las notas entre paréntesis: Sal(c)ve(e)…'; return; }
+    go('pieza');
+    loadPiece(g, { title: $('gtitle').value.trim() || p.name || 'Mi canto', mode: p.header.mode || '', user: true });
+  };
+  $('gcopy').onclick = async () => {
+    try { await navigator.clipboard.writeText($('gabc').value); $('gstat').textContent = 'Copiado.'; }
+    catch (e) { $('gabc').select(); $('gstat').textContent = 'Seleccioné el código: copialo con el menú del sistema.'; }
+  };
+}
+
+/* ============ consola ============ */
+let view = 'pieza';
+const ui = {
+  playState() {
+    $('playIco').innerHTML = player.playing ? '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>' : '<path d="M7 4l13 8-13 8z" fill="currentColor"/>';
+    $('play').setAttribute('aria-label', player.playing ? 'Pausa' : 'Tocar');
+  },
+};
+function knobs() {
+  document.querySelectorAll('.knobs').forEach(box => {
+    const d = box.dataset.div;
+    box.innerHTML = STOPS.filter(s => s.d === d).map(s => `<button class="knob${s.red ? ' red' : ''}" data-stop="${s.id}" aria-pressed="${S.stops.includes(s.id)}"><span>${esc(s.n)}</span><small>${esc(s.f)}</small></button>`).join('');
+  });
+  $('pistons').innerHTML = COMBOS.map((c, i) => `<button class="piston${sameSet(c.s, S.stops) ? ' lit' : ''}" data-c="${i}"><i></i>${esc(c.n)}</button>`).join('');
+}
+const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+function stopsChanged() { save(); knobs(); organ.init(); organ.levels(); snd.refresh(); }
+function segs() {
+  document.querySelectorAll('.seg').forEach(sg => {
+    const k = sg.dataset.k;
+    sg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', S[k] === b.dataset.v));
+    sg.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      S[k] = b.dataset.v; save(); segs();
+      if (k === 'acc' || k === 'voice') replan();
+      if (k === 'room' && organ.ctx) organ.room(S.room);
+      organ.levels(); accHelp();
+    };
+  });
+}
+function accHelp() {
+  $('accHelp').textContent = {
+    chords: 'Acordes que cambian en las notas importantes y en las cadencias.',
+    drone: 'La final del modo y su quinta, sostenidas: el sostén más austero.',
+    none: 'Sin acompañamiento: solo la melodía del Positivo.',
+  }[S.acc];
+}
+function replan() {
+  const was = player.playing, at = player.shown;
+  if (was) player.pause();
+  plan();
+  if (was) player.play(at || 0);
+}
+function go(v) {
+  if (!['pieza', 'misal', 'salmodia', 'biblioteca', 'escribir'].includes(v)) v = 'pieza';
+  view = v;
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  document.querySelectorAll('nav a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
+  scrollTo(0, 0);
+  if (v === 'biblioteca') libOpen();
+  if (v === 'misal' && !DATA.propers) misalSetup();
+  if (v === 'salmodia') psOpen();
+}
+addEventListener('hashchange', () => go(location.hash.slice(1)));
+
+function setup() {
+  $('tempo').value = S.tempo; $('tempoOut').textContent = S.tempo + '/min';
+  for (const k of ['phrase', 'intro', 'loop', 'showch']) $(k).checked = S[k];
+  for (const k of ['swell', 'accVol', 'melVol', 'rev']) $(k).value = S[k];
+  document.body.classList.toggle('showch', S.showch);
+  knobs(); segs(); accHelp();
+  document.querySelectorAll('.knobs').forEach(box => box.onclick = e => {
+    const b = e.target.closest('[data-stop]'); if (!b) return;
+    const id = b.dataset.stop;
+    S.stops = S.stops.includes(id) ? S.stops.filter(x => x !== id) : S.stops.concat(id);
+    stopsChanged();
+  });
+  $('pistons').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; S.stops = COMBOS[+b.dataset.c].s.slice(); stopsChanged(); };
+  $('tempo').oninput = () => { S.tempo = +$('tempo').value; $('tempoOut').textContent = S.tempo + '/min'; save(); };
+  for (const k of ['phrase', 'intro', 'loop', 'showch']) $(k).onchange = () => {
+    S[k] = $(k).checked; save();
+    if (k === 'showch') document.body.classList.toggle('showch', S.showch);
+    if (k === 'phrase' && !S.phrase) player.resume();
+  };
+  for (const k of ['swell', 'accVol', 'melVol', 'rev']) $(k).oninput = () => { S[k] = +$(k).value; save(); organ.levels(); };
+  const tr = d => { S.tr = Math.max(-12, Math.min(12, S.tr + d)); save(); replan(); };
+  $('tup').onclick = $('tup2').onclick = () => tr(1);
+  $('tdown').onclick = $('tdown2').onclick = () => tr(-1);
+  $('regBtn').onclick = () => {
+    const on = !$('console').classList.contains('open');
+    $('console').classList.toggle('open', on);
+    $('regBtn').setAttribute('aria-expanded', on);
+    $('regBtn').classList.toggle('lit', on);
+  };
+  $('play').onclick = () => {
+    if (view === 'salmodia' && (PS.on || !player.playing)) { psAdvance(); return; }
+    if (player.waiting) { player.resume(); return; }
+    if (player.playing) player.pause(); else player.play();
+  };
+  $('stop').onclick = () => { player.stop(); if (PS.on) psEnd(); else if (organ.ctx) snd.all(); };
+  $('prev').onclick = () => { if (view === 'salmodia') $('psBack').click(); else player.jump(-1); };
+  $('next').onclick = () => { if (view === 'salmodia') $('psNext').click(); else player.jump(1); };
+  $('tone0').onclick = () => {
+    if (view === 'salmodia') { psGiveTone(); return; }
+    player.giveTone();
+  };
+  $('wait').onclick = () => player.resume();
+  const glossBtn = () => { $('glossBtn').setAttribute('aria-pressed', !!S.gloss); };
+  glossBtn();
+  $('glossBtn').onclick = () => {
+    S.gloss = !S.gloss; save(); glossBtn();
+    document.body.classList.toggle('showgl', S.gloss);
+    if (piece) { if (S.gloss) getGloss().then(() => addGloss($('score'), piece.p)); else { $('score').querySelectorAll('.gl').forEach(e => e.remove()); $('score').querySelectorAll('.sy').forEach(e => (e.style.minWidth = '')); } }
+    if (view === 'salmodia') renderVerse();
+  };
+  document.body.classList.toggle('showgl', !!S.gloss);
+  $('human').value = S.human; $('breath').value = S.breath;
+  $('breath').oninput = () => { S.breath = +$('breath').value; save(); };
+  $('human').oninput = () => { S.human = +$('human').value; save(); organ.levels(); };
+  $('starBtn').onclick = () => {
+    if (!piece) return;
+    const rec = { id: piece.id, title: piece.title, mode: piece.mode ? String(piece.mode) : '', part: piece.part, sub: piece.sub, src: piece.src };
+    let sv = getSaved();
+    if (sv.some(x => keyOf(x) === keyOf(rec))) sv = sv.filter(x => keyOf(x) !== keyOf(rec));
+    else sv.unshift(Object.assign(rec, piece.id ? {} : { gabc: piece.gabc }));
+    store.set('saved', sv); starState();
+  };
+  $('score').onclick = e => {
+    const sy = e.target.closest('.sy'); if (!sy || !piece || !piece.plan) return;
+    const si = +sy.dataset.s;
+    const idx = piece.p.notes.findIndex(n => n.syl >= si);
+    if (idx < 0) return;
+    if (player.playing) { player.pause(); player.play(idx); }
+    else { player.idx = idx; player.light(idx); }
+  };
+  addEventListener('keydown', e => {
+    if (e.target.closest('input,textarea,select,button,summary')) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (view === 'salmodia') psAdvance();
+      else if (player.waiting) player.resume();
+      else if (player.playing) player.pause(); else player.play();
+    } else if (e.key === 'ArrowLeft' && view === 'pieza') player.jump(-1);
+    else if (e.key === 'ArrowRight' && view === 'pieza') player.jump(1);
+  });
+  libSetup(); edSetup(); psSetup();
+  const last = store.get('piece', null);
+  if (last && last.gabc) loadPiece(last.gabc, last);
+  else if (last && last.id) loadById(last.id, { title: last.title });
+  else { const f = FEATURED[0]; loadPiece(f.gabc, { id: f.id, title: f.t, mode: f.m, sub: f.s }); }
+  renderVerse();
+  go(location.hash.slice(1) || 'pieza');
+}
+setup();
+if (/debug/.test(location.search)) window.__org = { organ, snd, S, player, STOPS };
+}
+
+</script>
+<script>if('serviceWorker' in navigator&&isSecureContext){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
