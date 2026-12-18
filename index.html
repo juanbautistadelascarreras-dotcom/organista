@@ -422,6 +422,15 @@ footer p{font-size:14px;color:var(--mute);margin:14px 0}
 .knob.red span,.knob.red small{color:#a3141b}
 .knob[aria-pressed=true]{filter:none;transform:translateY(-3px) scale(1.05);box-shadow:inset 0 0 0 3px #1f130b,0 0 0 3px var(--brass),0 9px 14px rgba(0,0,0,.5)}
 .pistons{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.dh{font:600 17px Cinzel,serif;color:var(--brass);margin:0 0 10px}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.preset{text-align:left;background:rgba(243,233,214,.06);border:1px solid rgba(243,233,214,.22);color:#f3e9d6;border-radius:14px;padding:12px 14px;min-height:72px;cursor:pointer}
+.preset b{display:block;font:600 17px Alegreya,Georgia,serif;margin-bottom:3px}
+.preset span{display:block;font-size:14px;line-height:1.35;opacity:.8}
+.preset[aria-pressed=true]{background:#f3e9d6;color:#2a170d;border-color:var(--brass);box-shadow:0 0 0 2px var(--brass)}
+.adv{margin-top:18px;border-top:1px solid rgba(243,233,214,.18);padding-top:12px}
+.adv summary{cursor:pointer;color:#f3e9d6;opacity:.85;font-size:15px;min-height:40px;display:flex;align-items:center}
+.adv[open] summary{margin-bottom:12px}
 .piston{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#f3e9d6;font-size:13px;min-width:70px}
 .piston i{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffdf7,#d9cbb0);box-shadow:inset 0 0 0 2px #1f130b,0 2px 2px rgba(0,0,0,.5);display:block}
 .piston.lit i{box-shadow:inset 0 0 0 2px #1f130b,0 0 0 3px var(--brass)}
@@ -438,7 +447,16 @@ footer p{font-size:14px;color:var(--mute);margin:14px 0}
 <button class="wait" id="wait">Respirá… tocá para seguir</button>
 <div class="console" id="console">
   <div class="wrap">
-    <div class="drawer" id="drawer" aria-label="Registros del órgano">
+    <div class="drawer" id="drawer" aria-label="Sonido del órgano">
+      <h4 class="dh">¿Qué clima buscás?</h4>
+      <div class="presets" id="presets"></div>
+      <div class="ctl simple">
+        <div><label class="f">Coro</label><div class="seg" data-k="choir"><button data-v="off">Sin coro</button><button data-v="hombres">De hombres</button><button data-v="mixto">Mixto</button></div></div>
+        <div><label class="f">¿Quién canta?</label><div class="seg" data-k="voice"><button data-v="low">Voz grave</button><button data-v="mid">Voz media</button><button data-v="high">Voz aguda</button><button data-v="fem">Voz de mujer</button></div><div class="trp" style="margin-top:8px"><button id="tdown2" aria-label="Medio tono abajo">−</button><output id="tout2">0</output><button id="tup2" aria-label="Medio tono arriba">+</button><span class="small" style="margin:0 0 0 6px">más grave o más agudo</span></div><p class="small" id="tinfo" hidden></p></div>
+        <div><label class="f" for="vol">Volumen</label><input type="range" id="vol" min="0" max="100"></div>
+      </div>
+      <details class="adv" id="adv">
+      <summary>Ajustes avanzados: registros, mezcla y armonía</summary>
       <div class="divs">
         <div class="dv"><h4>Pedal</h4><div class="knobs" data-div="P"></div></div>
         <div class="dv"><h4>Gran Órgano · acompañamiento</h4><div class="knobs" data-div="I"></div></div>
@@ -457,7 +475,6 @@ footer p{font-size:14px;color:var(--mute);margin:14px 0}
         <div><label class="f" for="rev">Resonancia</label><input type="range" id="rev" min="0" max="100"></div>
         <div><label class="f" for="breath">Respiraciones: de breves a amplias</label><input type="range" id="breath" min="0" max="100"><p class="small">En la media barra el órgano sostiene y solo calla la melodía; en la barra entera y en la doble el organista levanta las manos con el coro y vuelve a entrar con la primera sílaba. Con respiraciones amplias, también levanta en la media barra.</p></div>
         <div><label class="f" for="human">Interpretación: de mecánica a humana</label><input type="range" id="human" min="0" max="100"><p class="small">Los acordes entran con pequeños desfasajes de dedos, las frases respiran y se demoran en las cadencias, las sílabas acentuadas pesan un poco más y el viento del fuelle no es perfectamente estable.</p></div>
-        <div><label class="f">Tu voz</label><div class="seg" data-k="voice"><button data-v="low">Grave</button><button data-v="mid">Media</button><button data-v="high">Aguda</button><button data-v="fem">Fem.</button></div><div class="trp" style="margin-top:8px"><button id="tdown2" aria-label="Medio tono abajo">−</button><output id="tout2">0</output><button id="tup2" aria-label="Medio tono arriba">+</button><span class="small" style="margin:0 0 0 6px">transportar</span></div><p class="small" id="tinfo"></p></div>
         <div>
           <label class="tg"><input type="checkbox" id="phrase"> Esperarme en cada pausa</label>
           <label class="tg"><input type="checkbox" id="intro"> Introducción: tocar la primera frase</label>
@@ -465,6 +482,7 @@ footer p{font-size:14px;color:var(--mute);margin:14px 0}
           <label class="tg"><input type="checkbox" id="showch"> Mostrar acordes</label>
         </div>
       </div>
+      </details>
     </div>
     <div class="tp">
       <button class="rb" id="prev" aria-label="Frase anterior"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 5v14M19 5l-10 7 10 7z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
@@ -474,7 +492,7 @@ footer p{font-size:14px;color:var(--mute);margin:14px 0}
       <button class="pill" id="tone0" aria-label="Dar el tono" title="Toca la nota inicial con su acorde"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v8a4 4 0 0 0 8 0V3M12 15v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lbl">Dar el tono</span></button>
       <div class="tempo"><label for="tempo" style="font-size:15px">Tempo</label><input type="range" id="tempo" min="80" max="240" step="5"><output id="tempoOut"></output></div>
       <div class="trp hide-s"><button id="tdown" aria-label="Medio tono abajo">−</button><output id="tout">0</output><button id="tup" aria-label="Medio tono arriba">+</button></div>
-      <button class="pill" id="regBtn" aria-expanded="false" aria-label="Registros"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="lbl">Registros</span></button>
+      <button class="pill" id="regBtn" aria-expanded="false" aria-label="Sonido"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="lbl">Sonido</span></button>
       <div class="now" id="now"></div>
     </div>
   </div>
@@ -1097,7 +1115,7 @@ const COMBOS = [
 ];
 
 /* ============ ajustes ============ */
-const DEF = { acc: 'chords', stops: COMBOS[1].s.slice(), room: 'parroquia', swell: 80, accVol: 70, melVol: 60, rev: 50, voice: 'mid', tr: 0, showch: false, tempo: 150, phrase: false, intro: false, loop: false, human: 60, gloss: true, breath: 55, choir: 'off', choirVol: 60, tex: 'four' };
+const DEF = { acc: 'chords', stops: COMBOS[1].s.slice(), room: 'parroquia', swell: 80, accVol: 70, melVol: 60, rev: 50, voice: 'mid', tr: 0, showch: false, tempo: 150, phrase: false, intro: false, loop: false, human: 60, gloss: true, breath: 55, choir: 'off', choirVol: 60, tex: 'four', vol: 100 };
 const S = Object.assign({}, DEF, store.get('settings2', {}));
 if (!Array.isArray(S.stops)) S.stops = DEF.stops.slice();
 S.stops = S.stops.filter(id => STOP[id]);
@@ -1182,6 +1200,7 @@ const organ = {
   levels() {
     if (!this.ctx) return;
     const t = this.ctx.currentTime, r = S.rev / 100;
+    this.master.gain.setTargetAtTime(0.85 * (S.vol == null ? 1 : S.vol / 100), t, 0.05);
     this.dry.gain.setTargetAtTime(1 - r * 0.4, t, 0.05);
     this.wet.gain.setTargetAtTime(r * 0.75, t, 0.05);
     const a = S.accVol / 100, m = S.melVol / 100, sw = S.swell / 100;
@@ -2540,9 +2559,32 @@ function knobs() {
     const d = box.dataset.div;
     box.innerHTML = STOPS.filter(s => s.d === d).map(s => `<button class="knob${s.red ? ' red' : ''}" data-stop="${s.id}" aria-pressed="${S.stops.includes(s.id)}"><span>${esc(s.n)}</span><small>${esc(s.f)}</small></button>`).join('');
   });
+  $('presets').innerHTML = PRESETS.map((p, i) => `<button class="preset" data-p="${i}" aria-pressed="${presetOn(p)}"><b>${esc(p.n)}</b><span>${esc(p.d)}</span></button>`).join('');
   $('pistons').innerHTML = COMBOS.map((c, i) => `<button class="piston${sameSet(c.s, S.stops) ? ' lit' : ''}" data-c="${i}"><i></i>${esc(c.n)}</button>`).join('');
 }
 const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+const PRESETS = [
+  { n: 'Íntimo', d: 'Para rezar solo y a media voz.', s: { room: 'capilla', rev: 35, swell: 55, accVol: 55, melVol: 50, acc: 'chords', choir: 'off', tex: 'four' }, stops: ['bord8', 'salic8', 'chim8'] },
+  { n: 'De cada día', d: 'Órgano de parroquia, claro y sin estridencias.', s: { room: 'parroquia', rev: 50, swell: 80, accVol: 70, melVol: 60, acc: 'chords', choir: 'off', tex: 'four' }, stops: ['sub16', 'bajo8', 'bord8', 'princ8', 'chim8'] },
+  { n: 'Con schola', d: 'Un coro de hombres canta con vos.', s: { room: 'parroquia', rev: 55, swell: 70, accVol: 60, melVol: 40, acc: 'chords', choir: 'hombres', choirVol: 65, tex: 'four' }, stops: ['sub16', 'bord8', 'salic8', 'chim8'] },
+  { n: 'Adviento y Cuaresma', d: 'Sobrio: el órgano apenas sostiene la nota de base.', s: { room: 'parroquia', rev: 50, swell: 50, accVol: 60, melVol: 45, acc: 'drone', choir: 'off', tex: 'four' }, stops: ['sub16', 'bord8', 'salic8', 'cel8', 'chim8'] },
+  { n: 'Completas', d: 'Nocturno y suave, con un coro lejano.', s: { room: 'capilla', rev: 45, swell: 45, accVol: 50, melVol: 35, acc: 'chords', choir: 'hombres', choirVol: 45, tex: 'four' }, stops: ['sub16', 'bord8', 'unda8', 'voxh8', 'trem'] },
+  { n: 'Fiesta', d: 'Más brillo, más voces y coro mixto.', s: { room: 'catedral', rev: 60, swell: 90, accVol: 75, melVol: 60, acc: 'chords', choir: 'mixto', choirVol: 55, tex: 'five' }, stops: ['sub16', 'bajo8', 'violon8', 'bord8', 'princ8', 'fl4', 'oct4', 'quin2', 'chim8', 'nas'] },
+  { n: 'Gran solemnidad', d: 'Órgano lleno y coro: Pascua, Navidad, grandes fiestas.', s: { room: 'catedral', rev: 65, swell: 100, accVol: 80, melVol: 65, acc: 'chords', choir: 'mixto', choirVol: 60, tex: 'mov' }, stops: ['sub16', 'bomb16', 'bajo8', 'violon8', 'bord8', 'princ8', 'oct4', 'quin2', 'mixt', 'tromp8', 'chim8', 'nas', 'flt2'] },
+  { n: 'Solo el coro', d: 'Canta el coro; el órgano queda de fondo.', s: { room: 'parroquia', rev: 60, swell: 40, accVol: 45, melVol: 0, acc: 'drone', choir: 'mixto', choirVol: 75, tex: 'four' }, stops: ['sub16', 'bord8', 'salic8'] },
+];
+const markPresets = () => document.querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', presetOn(PRESETS[+b.dataset.p])));
+const presetOn = p => sameSet(p.stops, S.stops) && Object.entries(p.s).every(([k, v]) => S[k] === v);
+function applyPreset(i) {
+  const p = PRESETS[i]; if (!p) return;
+  const replanNeed = p.s.acc !== S.acc || p.s.tex !== S.tex;
+  Object.assign(S, p.s); S.stops = p.stops.slice(); save();
+  for (const k of ['swell', 'accVol', 'melVol', 'rev', 'choirVol']) $(k).value = S[k];
+  organ.init(); organ.room(S.room); organ.levels(); choir.level();
+  if (S.choir === 'off') choir.stop();
+  snd.refresh(); knobs(); segs(); accHelp();
+  if (replanNeed) replan();
+}
 function stopsChanged() { save(); knobs(); organ.init(); organ.levels(); snd.refresh(); }
 function segs() {
   document.querySelectorAll('.seg').forEach(sg => {
@@ -2550,7 +2592,7 @@ function segs() {
     sg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', S[k] === b.dataset.v));
     sg.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
-      S[k] = b.dataset.v; save(); segs();
+      S[k] = b.dataset.v; save(); segs(); knobs();
       if (k === 'acc' || k === 'voice' || k === 'tex') replan();
       if (k === 'choir' && S.choir === 'off' && organ.ctx) choir.stop();
       if (k === 'room' && organ.ctx) organ.room(S.room);
@@ -3002,8 +3044,10 @@ function setup() {
     if (k === 'showch') document.body.classList.toggle('showch', S.showch);
     if (k === 'phrase' && !S.phrase) player.resume();
   };
-  for (const k of ['swell', 'accVol', 'melVol', 'rev']) $(k).oninput = () => { S[k] = +$(k).value; save(); organ.levels(); };
-  $('choirVol').oninput = () => { S.choirVol = +$('choirVol').value; save(); if (organ.ctx) choir.level(); };
+  for (const k of ['swell', 'accVol', 'melVol', 'rev']) $(k).oninput = () => { S[k] = +$(k).value; save(); organ.levels(); markPresets(); };
+  $('choirVol').oninput = () => { S.choirVol = +$('choirVol').value; save(); if (organ.ctx) choir.level(); markPresets(); };
+  $('vol').value = S.vol; $('vol').oninput = () => { S.vol = +$('vol').value; save(); organ.levels(); };
+  $('presets').onclick = e => { const b = e.target.closest('[data-p]'); if (b) applyPreset(+b.dataset.p); };
   const tr = d => { S.tr = Math.max(-12, Math.min(12, S.tr + d)); save(); replan(); };
   $('tup').onclick = $('tup2').onclick = () => tr(1);
   $('tdown').onclick = $('tdown2').onclick = () => tr(-1);
