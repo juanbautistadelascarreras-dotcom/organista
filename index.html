@@ -225,6 +225,7 @@ textarea{font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
     <label class="tg"><input type="checkbox" id="hrWait"> Esperarme en lecturas, preces y oraciones</label>
     <label class="tg"><input type="checkbox" id="hrHymn"> Órgano suave durante el himno</label>
     <label class="tg"><input type="checkbox" id="hrFollow"> Seguir el texto</label>
+    <span id="hrVoiceBox" style="display:inline-flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><label class="tg"><input type="checkbox" id="hrRead"> Leer en voz alta lecturas, preces y oraciones</label><select id="hrVoice" aria-label="Voz de lectura" style="width:auto;min-height:40px;font-size:15px"></select></span>
   </div>
   <p class="hint" id="hrMsg"></p>
   <details id="hrPasteBox" style="margin:4px 0 10px">
@@ -448,6 +449,8 @@ footer p{font-size:14px;color:var(--mute);margin:14px 0}
       <div class="ctl">
         <div><label class="f">Sostén</label><div class="seg" data-k="acc"><button data-v="chords">Acordes</button><button data-v="drone">Bordón modal</button><button data-v="none">Solo melodía</button></div><p class="small" id="accHelp"></p></div>
         <div><label class="f">Recinto</label><div class="seg" data-k="room"><button data-v="capilla">Capilla</button><button data-v="parroquia">Parroquia</button><button data-v="catedral">Catedral</button></div></div>
+        <div><label class="f">Coro</label><div class="seg" data-k="choir"><button data-v="off">Sin coro</button><button data-v="hombres">Schola</button><button data-v="mixto">Mixto</button><button data-v="blancas">Voces blancas</button></div><label class="f" for="choirVol" style="margin-top:10px">Volumen del coro</label><input type="range" id="choirVol" min="0" max="100"><p class="small">Un coro sintetizado canta la melodía sobre las vocales del texto; en la salmodia, a boca semicerrada.</p></div>
+        <div><label class="f">Armonía</label><div class="seg" data-k="tex"><button data-v="four">A cuatro</button><button data-v="five">A cinco</button><button data-v="mov">Con retardos</button></div><p class="small">A cinco suma una voz interior; con retardos, alguna voz se demora y resuelve bajando, como hace un organista que liga.</p></div>
         <div><label class="f" for="swell">Expresión (caja expresiva)</label><input type="range" id="swell" min="0" max="100"></div>
         <div><label class="f" for="accVol">Acompañamiento</label><input type="range" id="accVol" min="0" max="100"></div>
         <div><label class="f" for="melVol">Melodía</label><input type="range" id="melVol" min="0" max="100"></div>
@@ -1062,6 +1065,7 @@ const STOPS = [
   { id: 'sub16', n: 'Subbajo', f: "16'", d: 'P', w: 'stopped', s: -12, l: 1.0 },
   { id: 'bajo8', n: 'Bajo de flauta', f: "8'", d: 'P', w: 'flute', s: 0, l: 0.5 },
   { id: 'violon8', n: 'Violón', f: "8'", d: 'P', w: 'string', s: 0, l: 0.3, atk: 0.1 },
+  { id: 'bomb16', n: 'Bombarda', f: "16'", d: 'P', w: 'trumpet', s: -12, l: 0.42, atk: 0.03, red: 1 },
   { id: 'bord8', n: 'Bordón', f: "8'", d: 'I', w: 'stopped', s: 0, l: 0.85, chiff: 0.5 },
   { id: 'salic8', n: 'Salicional', f: "8'", d: 'I', w: 'string', s: 0, l: 0.34, atk: 0.12 },
   { id: 'cel8', n: 'Voz celeste', f: "8'", d: 'I', w: 'string', s: 0, l: 0.3, atk: 0.14, det: 7 },
@@ -1069,10 +1073,15 @@ const STOPS = [
   { id: 'fl4', n: 'Flauta', f: "4'", d: 'I', w: 'flute', s: 12, l: 0.36, chiff: 0.6 },
   { id: 'oct4', n: 'Octava', f: "4'", d: 'I', w: 'principal', s: 12, l: 0.34, spit: 0.25 },
   { id: 'quin2', n: 'Quincena', f: "2'", d: 'I', w: 'principal', s: 24, l: 0.2 },
+  { id: 'mixt', n: 'Lleno', f: 'IV', d: 'I', w: 'principal', s: 19, r: [19, 24, 31, 36], l: 0.13 },
+  { id: 'tromp8', n: 'Trompeta real', f: "8'", d: 'I', w: 'trumpet', s: 0, l: 0.36, atk: 0.025, red: 1 },
   { id: 'chim8', n: 'Flauta chimenea', f: "8'", d: 'II', w: 'chimney', s: 0, l: 0.95, chiff: 0.6 },
   { id: 'oboe8', n: 'Oboe', f: "8'", d: 'II', w: 'oboe', s: 0, l: 0.5, atk: 0.025, red: 1 },
   { id: 'nas', n: 'Nasardo', f: "2⅔'", d: 'II', w: 'flute', s: 19, l: 0.26 },
   { id: 'flt2', n: 'Flautín', f: "2'", d: 'II', w: 'flute', s: 24, l: 0.22 },
+  { id: 'unda8', n: 'Unda maris', f: "8'", d: 'II', w: 'flute', s: 0, l: 0.5, atk: 0.09, det: -6 },
+  { id: 'voxh8', n: 'Vox humana', f: "8'", d: 'II', w: 'vox', s: 0, l: 0.42, atk: 0.04, red: 1 },
+  { id: 'corn', n: 'Corneta', f: 'V', d: 'II', w: 'flute', s: 0, r: [0, 12, 19, 24, 28], l: 0.34, chiff: 0.3 },
   { id: 'trem', n: 'Trémolo', f: '', d: 'II', trem: 1, red: 1 },
 ];
 const STOP = Object.fromEntries(STOPS.map(s => [s.id, s]));
@@ -1082,10 +1091,13 @@ const COMBOS = [
   { n: 'Penitencial', s: ['sub16', 'bord8', 'salic8', 'cel8', 'chim8', 'trem'] },
   { n: 'Solemne', s: ['sub16', 'bajo8', 'violon8', 'bord8', 'princ8', 'fl4', 'oct4', 'quin2', 'chim8', 'nas'] },
   { n: 'Solo de oboe', s: ['sub16', 'bord8', 'salic8', 'oboe8'] },
+  { n: 'Vox humana', s: ['sub16', 'bord8', 'salic8', 'voxh8', 'trem'] },
+  { n: 'Corneta', s: ['sub16', 'bajo8', 'bord8', 'salic8', 'corn'] },
+  { n: 'Gran lleno', s: ['sub16', 'bomb16', 'bajo8', 'violon8', 'bord8', 'princ8', 'oct4', 'quin2', 'mixt', 'tromp8', 'chim8', 'nas', 'flt2'] },
 ];
 
 /* ============ ajustes ============ */
-const DEF = { acc: 'chords', stops: COMBOS[1].s.slice(), room: 'parroquia', swell: 80, accVol: 70, melVol: 60, rev: 50, voice: 'mid', tr: 0, showch: false, tempo: 150, phrase: false, intro: false, loop: false, human: 60, gloss: true, breath: 55 };
+const DEF = { acc: 'chords', stops: COMBOS[1].s.slice(), room: 'parroquia', swell: 80, accVol: 70, melVol: 60, rev: 50, voice: 'mid', tr: 0, showch: false, tempo: 150, phrase: false, intro: false, loop: false, human: 60, gloss: true, breath: 55, choir: 'off', choirVol: 60, tex: 'four' };
 const S = Object.assign({}, DEF, store.get('settings2', {}));
 if (!Array.isArray(S.stops)) S.stops = DEF.stops.slice();
 S.stops = S.stops.filter(id => STOP[id]);
@@ -1136,6 +1148,8 @@ const organ = {
       chimney: mk([0, 1, 0.09, 0.2, 0.03, 0.06, 0.01, 0.015]),
       string: mk([0, 1, 0.72, 0.58, 0.47, 0.4, 0.34, 0.29, 0.25, 0.22, 0.19, 0.16, 0.14, 0.12, 0.1, 0.09, 0.08, 0.07, 0.06, 0.05, 0.045, 0.04]),
       oboe: mk([0, 0.45, 0.85, 1, 0.75, 0.55, 0.42, 0.32, 0.26, 0.2, 0.15, 0.11, 0.08, 0.06, 0.045, 0.03]),
+      trumpet: mk([0, 1, 0.92, 0.86, 0.78, 0.7, 0.62, 0.55, 0.48, 0.42, 0.36, 0.31, 0.27, 0.23, 0.19, 0.16, 0.13, 0.11, 0.09, 0.07]),
+      vox: mk([0, 0.55, 0.42, 1, 0.38, 0.72, 0.24, 0.4, 0.12, 0.16, 0.05, 0.06]),
     };
     const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
@@ -1200,14 +1214,15 @@ const organ = {
     for (const id of ids) {
       const st = STOP[id];
       atk = Math.max(atk, st.atk || 0.04);
-      const f = fBase * Math.pow(2, st.s / 12);
+      for (const sr of (st.r || [st.s])) {
+      const f = fBase * Math.pow(2, sr / 12);
       if (f > 9000) continue;
       const o = ctx.createOscillator();
       o.setPeriodicWave(this.waves[st.w]);
       o.frequency.value = f;
       const h = ((midi * 131 + id.length * 977 + id.charCodeAt(0) * 17) % 100) / 100;
-      o.detune.value = (h - 0.5) * 3.2 + (st.det || 0);
-      const g = ctx.createGain(); g.gain.value = st.l * voicing * tilt;
+      o.detune.value = (h - 0.5) * 3.2 + (st.det || 0) + (st.r ? (sr % 7 - 3) * 0.9 : 0);
+      const g = ctx.createGain(); g.gain.value = st.l * voicing * tilt * (st.r ? (sr === st.r[0] ? 1 : 0.62) : 1);
       o.connect(g); g.connect(env); this.windDepth.connect(o.detune); o.start(t); oscs.push(o);
       if (st.spit) {
         const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
@@ -1221,6 +1236,7 @@ const organ = {
         const ng = ctx.createGain();
         ng.gain.setValueAtTime(st.chiff * 0.11 * voicing, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
         n.connect(bp); bp.connect(ng); ng.connect(env); n.start(t, Math.random()); n.stop(t + 0.08);
+      }
       }
       if (!st.red) flues++;
     }
@@ -1247,16 +1263,82 @@ const organ = {
   },
 };
 
+/* ============ coro sintetizado (vocales con formantes) ============ */
+const FORM = {
+  m: { a: [700, 1220, 2600], e: [480, 1720, 2520], i: [310, 2020, 2960], o: [500, 900, 2450], u: [340, 770, 2380] },
+  f: { a: [850, 1220, 2810], e: [590, 2000, 2900], i: [350, 2600, 3300], o: [560, 920, 2830], u: [380, 850, 2700] },
+};
+const vowelOf = s => { const m = norm(String(s || '').replace(/[æ]/gi, 'e').replace(/œ/gi, 'e')).replace(/y/g, 'i').match(/[aeiou]/); return m ? m[0] : 'a'; };
+function choirVoice(ctx, dest, midi, t, vowel, fem, noise) {
+  const F = (fem ? FORM.f : FORM.m)[vowel] || FORM.m.a;
+  const f0 = 440 * Math.pow(2, (midi - 69) / 12);
+  const src = ctx.createGain(); src.gain.value = 1;
+  const oscs = [];
+  const n = 3;
+  for (let k = 0; k < n; k++) {
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f0;
+    o.detune.value = (k - 1) * 7 + (Math.random() - 0.5) * 6;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 4.8 + Math.random() * 1.1;
+    const dep = ctx.createGain();
+    dep.gain.setValueAtTime(0, t); dep.gain.linearRampToValueAtTime(14 + Math.random() * 8, t + 0.45);
+    lfo.connect(dep); dep.connect(o.detune);
+    const g = ctx.createGain(); g.gain.value = 1 / n;
+    o.connect(g); g.connect(src); o.start(t); lfo.start(t); oscs.push(o, lfo);
+  }
+  const out = ctx.createGain(); out.gain.value = 0;
+  const bw = [90, 110, 150], amp = [1, 0.55, 0.3];
+  F.forEach((fr, j) => {
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fr; bp.Q.value = fr / bw[j];
+    const g = ctx.createGain(); g.gain.value = amp[j] * 3.2;
+    src.connect(bp); bp.connect(g); g.connect(out);
+  });
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = fem ? 5200 : 4200;
+  out.connect(lp); lp.connect(dest);
+  if (noise) {
+    const nz = ctx.createBufferSource(); nz.buffer = noise; const nb = ctx.createBiquadFilter(); nb.type = 'bandpass'; nb.frequency.value = F[1]; nb.Q.value = 1.2;
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(0.05, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    nz.connect(nb); nb.connect(ng); ng.connect(dest); nz.start(t, Math.random()); nz.stop(t + 0.1);
+  }
+  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + 0.07);
+  return {
+    stop(t2) {
+      const tt = Math.max(t2, ctx.currentTime);
+      out.gain.cancelScheduledValues(tt); out.gain.setTargetAtTime(0, tt, 0.07);
+      oscs.forEach(o => { try { o.stop(tt + 0.6); } catch (e) {} });
+    },
+  };
+}
+const choir = {
+  bus: null, cur: [],
+  ensure() {
+    if (this.bus || !organ.ctx) return;
+    this.bus = organ.ctx.createGain(); this.bus.connect(organ.master); this.level();
+  },
+  level() { if (this.bus) this.bus.gain.setTargetAtTime(S.choirVol / 100 * 0.5, organ.ctx.currentTime, 0.05); },
+  note(m, t, end, vowel) {
+    this.stop(t + 0.02);
+    if (S.choir === 'off' || m == null) return;
+    this.ensure();
+    const parts = S.choir === 'mixto' ? [[0, false, 1], [12, true, 0.7]] : S.choir === 'blancas' ? [[12, true, 1]] : [[0, false, 1]];
+    this.cur = parts.map(([o, fem, lv]) => {
+      const g = organ.ctx.createGain(); g.gain.value = lv; g.connect(this.bus);
+      return choirVoice(organ.ctx, g, m + o, t, vowel || 'a', fem, organ.noise);
+    });
+    if (end != null) this.stop(end);
+  },
+  stop(t) { const tt = t == null ? organ.ctx.currentTime : t; this.cur.forEach(v => v.stop(tt)); this.cur = []; },
+};
+
 /* ============ sonido: acordes y melodía ============ */
 const snd = {
-  up: [null, null, null], bass: null, mel: null, last: { v: null, b: null, m: null },
-  chord(voices, bass, t) {
+  up: [null, null, null, null], bass: null, mel: null, last: { v: null, b: null, m: null },
+  chord(voices, bass, t, delays) {
     this.last.v = voices; this.last.b = bass;
     const H = S.human / 100, now = organ.ctx.currentTime + 0.005, R = Math.random;
-    for (let k = 0; k < 3; k++) {
-      const cur = this.up[k], m = voices ? voices[k] : null;
+    for (let k = 0; k < 4; k++) {
+      const cur = this.up[k], m = voices && voices[k] != null ? voices[k] : null;
       if (cur && cur.midi === m) continue;
-      const on = Math.max(now, t + H * (0.006 + R() * 0.03));
+      const on = Math.max(now, t + H * (0.006 + R() * 0.03) + (delays && delays[k] || 0));
       if (cur) cur.stop(Math.max(now, on + H * (R() * 0.045 - 0.02)));
       this.up[k] = m != null ? organ.pipe(m, 'I', on) : null;
     }
@@ -1265,31 +1347,33 @@ const snd = {
     if (this.bass) this.bass.stop(Math.max(now, bon + H * R() * 0.03));
     this.bass = bass != null ? organ.pipe(bass, 'P', bon) : null;
   },
-  melody(m, t, end, stops) {
+  melody(m, t, end, stops, vowel) {
     t = Math.max(organ.ctx.currentTime + 0.004, t + (S.human / 100) * (Math.random() - 0.35) * 0.022);
     if (this.mel) this.mel.stop(t - 0.004 + (S.human / 100) * Math.random() * 0.02);
     this.last.m = end == null ? m : null;
     this.mel = m != null ? organ.pipe(m, 'II', t, stops) : null;
     if (end != null && this.mel) this.mel.stop(end);
+    if (vowel !== false) choir.note(m, t, end, vowel);
   },
   refresh() {
     if (!organ.ctx) return;
     const t = organ.ctx.currentTime + 0.02, L = this.last;
-    this.up.forEach(v => v && v.stop(t)); this.up = [null, null, null];
+    this.up.forEach(v => v && v.stop(t)); this.up = [null, null, null, null];
     if (this.bass) this.bass.stop(t); this.bass = null;
     if (L.v || L.b != null) this.chord(L.v, L.b, t);
     if (this.mel && L.m != null) { this.mel.stop(t); this.mel = organ.pipe(L.m, 'II', t); }
   },
   lift(t) {
     const H = S.human / 100;
-    this.up.forEach(v => v && v.stop(t + H * Math.random() * 0.03)); this.up = [null, null, null];
+    this.up.forEach(v => v && v.stop(t + H * Math.random() * 0.03)); this.up = [null, null, null, null];
     if (this.bass) this.bass.stop(t + H * Math.random() * 0.02); this.bass = null;
   },
   all(t) {
     const tt = t == null ? organ.ctx.currentTime : t;
-    this.up.forEach(v => v && v.stop(tt)); this.up = [null, null, null];
+    this.up.forEach(v => v && v.stop(tt)); this.up = [null, null, null, null];
     if (this.bass) this.bass.stop(tt); this.bass = null;
     if (this.mel) this.mel.stop(tt); this.mel = null;
+    choir.stop(tt);
     this.last = { v: null, b: null, m: null };
   },
 };
@@ -1313,8 +1397,13 @@ function voicer(med) {
       const root = ORG.pcOf(ch.r + doMidi);
       let v;
       if (ch.drone) { let f = med - 9; while (ORG.pcOf(f) !== root) f++; v = [f, f + 7, f + 12]; }
-      else v = ORG.voiceChord(pcs, this.prev, med - 8, med + 5);
+      else v = ORG.voiceChord(pcs, this.prev && this.prev.slice(0, 3), med - 8, med + 5);
       const b = ORG.bassFor(root, this.pb, med - 22, med - 10);
+      if (S.tex !== 'four' && !ch.drone && v && v.length === 3) {
+        let x = v[0] - 1;
+        while (x > b + 4 && !pcs.includes(ORG.pcOf(x))) x--;
+        if (x > b + 4 && v[0] - x >= 3) v = v.concat([x]);
+      }
       this.prev = v; this.pb = b;
       return { v, b };
     },
@@ -1592,13 +1681,13 @@ const player = {
     while (this.idx < N && this.nextT < ctx.currentTime + 0.15) {
       const i = this.idx, n = notes[i], pl = plan[i], t = this.nextT, spb = this.spb();
       const d = n.dur * spb * (this.hf ? this.hf[i] : 1);
-      if (pl.change || this.force) { snd.chord(S.acc === 'none' ? null : pl.v, S.acc === 'none' ? null : pl.b, t); this.force = false; }
+      if (pl.change || this.force) { snd.chord(S.acc === 'none' ? null : pl.v, S.acc === 'none' ? null : pl.b, t, !this.force && S.tex === 'mov' ? suspDelays(snd.up, pl.v, d) : null); this.force = false; }
       const nx = notes[i + 1];
       const gap = n.bar ? REST[n.bar] * breathK() * spb * (this.rf ? this.rf[i] : 1) : 0;
       const same = nx && nx.semi === n.semi && !gap;
       if (nx && !S.phrase && S.acc !== 'none' && (n.bar >= 4 || (n.bar === 3 && S.breath >= 70))) { snd.lift(t + d * 0.97); this.force = true; }
       const introStops = this.intro >= 0 && !S.stops.some(id => STOP[id].d === 'II' && !STOP[id].trem) ? ['chim8'] : null;
-      snd.melody(piece.doMidi + n.semi, t, gap || same ? t + d * (same ? 0.86 : gap ? 0.92 : 0.96) : null, introStops);
+      snd.melody(piece.doMidi + n.semi, t, gap || same ? t + d * (same ? 0.86 : gap ? 0.92 : 0.96) : null, introStops, vowelOf((piece.p.syls[n.syl] || {}).text));
       this.queue.push({ t, i });
       this.nextT = t + d + gap;
       this.idx++;
@@ -1702,6 +1791,13 @@ const player = {
 };
 const REST = { 1: 0.35, 2: 0.5, 3: 0.9, 4: 1.5, 5: 2 };
 const breathK = () => 0.55 + S.breath / 100 * 1.1;
+function suspDelays(up, v, d) {
+  if (!v) return null;
+  return v.map((m, k) => {
+    const old = up[k] && up[k].midi;
+    return old != null && m != null && (old - m === 1 || old - m === 2) && Math.random() < 0.7 ? Math.min(0.42, d * 0.55) : 0;
+  });
+}
 function humanFactors(p, h) {
   const notes = p.notes, N = notes.length, hf = new Float32Array(N), rf = new Float32Array(N), R = Math.random;
   let start = 0;
@@ -2000,7 +2096,7 @@ function psChord(c, t) {
 function psHold(item) {
   const t = Math.max(organ.ctx.currentTime + 0.03, PS.busy);
   psChord(item.c, t);
-  snd.melody(PS.doMidi + item.n.semi, t, null);
+  snd.melody(PS.doMidi + item.n.semi, t, null, null, 'o');
 }
 function psSeq(items, endHold) {
   const spb = 60 / S.tempo;
@@ -2009,7 +2105,7 @@ function psSeq(items, endHold) {
     const H = S.human / 100, d = (it.n.dur || 1) * spb * (1 + (Math.random() - 0.5) * 0.08 * H + (j >= items.length - 2 && endHold ? 0.12 * H * (j - items.length + 3) : 0));
     if (it.c !== lastC) { psChord(it.c, t); lastC = it.c; }
     const nx = items[j + 1], same = nx && nx.n.semi === it.n.semi, isLast = j === items.length - 1;
-    snd.melody(PS.doMidi + it.n.semi, t, isLast && endHold ? null : t + d * (same ? 0.86 : 0.97));
+    snd.melody(PS.doMidi + it.n.semi, t, isLast && endHold ? null : t + d * (same ? 0.86 : 0.97), null, 'o');
     t += d;
   });
   PS.busy = t;
@@ -2128,7 +2224,7 @@ function psGiveTone() {
   }
   const t = organ.ctx.currentTime + 0.03;
   psChord(PS.tone.tenor.c, t);
-  snd.melody(PS.doMidi + PS.tone.tenor.n.semi, t, t + 2.5);
+  snd.melody(PS.doMidi + PS.tone.tenor.n.semi, t, t + 2.5, null, false);
   if (!PS.on) setTimeout(() => !PS.on && snd.all(), 2600);
 }
 function renderVerse(done) {
@@ -2402,7 +2498,7 @@ function edSetup() {
     const code = b.dataset.c === 'gx' ? 'gxg' : b.dataset.c;
     cur().n += code;
     const sem = ORG.parseGabc('(c3) x(' + code + ')').notes[0];
-    if (sem) { const t = organ.ctx.currentTime + 0.02; snd.melody(57 + sem.semi, t, t + 0.5, S.stops.some(id => STOP[id].d === 'II' && !STOP[id].trem) ? null : ['chim8']); }
+    if (sem) { const t = organ.ctx.currentTime + 0.02; snd.melody(57 + sem.semi, t, t + 0.5, S.stops.some(id => STOP[id].d === 'II' && !STOP[id].trem) ? null : ['chim8'], false); }
     edRender();
   };
   $('knext').onclick = () => { ED.syls.push({ t: '', n: '' }); $('ksyl').value = ''; $('ksyl').focus(); edRender(); };
@@ -2455,7 +2551,8 @@ function segs() {
     sg.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       S[k] = b.dataset.v; save(); segs();
-      if (k === 'acc' || k === 'voice') replan();
+      if (k === 'acc' || k === 'voice' || k === 'tex') replan();
+      if (k === 'choir' && S.choir === 'off' && organ.ctx) choir.stop();
       if (k === 'room' && organ.ctx) organ.room(S.room);
       organ.levels(); accHelp();
     };
@@ -2481,9 +2578,47 @@ const HR_ROT = ['8|G', '2|D', '6|F', '8|G', '1|g', '4|E'];
 const HR = {
   on: false, blocks: [], steps: [], si: -1, li: 0, T: null, phase: '', loaded: '', req: 0,
   opt: { auto: true, twoTap: true, inton: false, gloria: false, gloriaLat: false },
-  set: Object.assign({ auto: true, wait: false, hymn: true, follow: true, where: 'arg', tones: {} }, store.get('hora1', {})),
+  set: Object.assign({ auto: true, wait: false, hymn: true, follow: true, where: 'arg', tones: {}, read: true, voice: '' }, store.get('hora1', {})),
+  tok: 0, speaking: false,
 };
 const hrSave = () => store.set('hora1', HR.set);
+const TTS = { ok: typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined', list: [] };
+function ttsVoices() {
+  if (!TTS.ok) return;
+  const rank = v => /es[-_]AR/i.test(v.lang) ? 0 : /es[-_](419|US|MX|CL|UY|CO)/i.test(v.lang) ? 1 : /es[-_]ES/i.test(v.lang) ? 2 : 3;
+  TTS.list = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)).sort((x, y) => rank(x) - rank(y) || (y.localService ? 1 : 0) - (x.localService ? 1 : 0));
+  const sel = $('hrVoice'); if (!sel) return;
+  sel.innerHTML = TTS.list.length ? TTS.list.map(v => `<option value="${esc(v.name)}"${v.name === HR.set.voice ? ' selected' : ''}>${esc(v.name.replace(/\s*\(.*\)$/, ''))} · ${esc(v.lang)}</option>`).join('') : '<option value="">Voz del sistema</option>';
+}
+function ttsSpeak(text, onend) {
+  if (!TTS.ok) { onend && onend(); return; }
+  const tok = ++HR.tok;
+  speechSynthesis.cancel();
+  const voice = TTS.list.find(v => v.name === HR.set.voice) || TTS.list[0];
+  const chunks = [];
+  String(text).replace(/\s+/g, ' ').split(/(?<=[.;:!?])\s+/).forEach(s => {
+    if (!s.trim()) return;
+    const last = chunks[chunks.length - 1];
+    if (last && last.length + s.length < 200) chunks[chunks.length - 1] = last + ' ' + s; else chunks.push(s);
+  });
+  let i = 0;
+  HR.speaking = true;
+  const next = () => {
+    if (tok !== HR.tok) return;
+    if (i >= chunks.length) { HR.speaking = false; onend && onend(); return; }
+    const txt = chunks[i++];
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = voice ? voice.lang : 'es-AR'; if (voice) u.voice = voice;
+    u.rate = 0.94; u.pitch = 1;
+    let done = false;
+    const fin = () => { if (done) return; done = true; clearTimeout(wd); next(); };
+    const wd = setTimeout(fin, Math.max(4, txt.split(' ').length / 1.5 + 3) * 1000);
+    u.onend = fin; u.onerror = () => { if (tok === HR.tok) fin(); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function ttsStop() { HR.tok++; HR.speaking = false; if (TTS.ok) try { speechSynthesis.cancel(); } catch (e) {} }
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function hrNowSel() {
   const now = new Date(), h = now.getHours();
@@ -2509,6 +2644,10 @@ function hrSetup() {
   $('hrWait').onchange = () => { HR.set.wait = $('hrWait').checked; hrSave(); hrReplan(); };
   $('hrHymn').onchange = () => { HR.set.hymn = $('hrHymn').checked; hrSave(); };
   $('hrFollow').onchange = () => { HR.set.follow = $('hrFollow').checked; hrSave(); };
+  $('hrRead').checked = HR.set.read && TTS.ok; $('hrRead').disabled = !TTS.ok;
+  $('hrRead').onchange = () => { HR.set.read = $('hrRead').checked; hrSave(); if (!HR.set.read) ttsStop(); };
+  $('hrVoice').onchange = () => { HR.set.voice = $('hrVoice').value; hrSave(); };
+  if (TTS.ok) { ttsVoices(); speechSynthesis.onvoiceschanged = ttsVoices; } else $('hrVoiceBox').hidden = true;
   $('hrPasteGo').onclick = () => { const t = $('hrPaste').value.trim(); if (!t) return; hrUse(ORG.parseLH(t), { title: 'Hora pegada a mano', info: '' }, 'paste'); $('hrPasteBox').open = false; };
   $('hrWeek').onclick = hrSaveWeek;
   $('hdoc').onclick = e => {
@@ -2647,7 +2786,8 @@ document.addEventListener('click', async e => {
 
 /* --- motor --- */
 const hrCur = () => HR.steps[HR.si];
-function hrClear() { clearTimeout(HR.T); HR.T = null; psClearAuto(); }
+function hrClearT() { clearTimeout(HR.T); HR.T = null; psClearAuto(); }
+function hrClear() { hrClearT(); ttsStop(); }
 function hrTone(tk, solemn) {
   const [tone, term] = tk.split('|');
   PS.tone = ORG.buildTone(tone, term, !!solemn);
@@ -2660,6 +2800,7 @@ function hrStart(si = 0) {
   if (player.playing) player.stop();
   if (PS.on) psEnd();
   HR.on = true; HR.si = si; PS.busy = 0;
+  if (TTS.ok && HR.set.read) try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
   wake(true);
   hrRun();
 }
@@ -2686,7 +2827,15 @@ function hrRun() {
     hrHymnStanza(); return;
   }
   snd.all(Math.max(now, PS.busy) + 0.4); PS.busy = 0;
-  hrMark(); hrTextTimer();
+  hrMark();
+  if (HR.set.read && TTS.ok) {
+    const b = HR.blocks[s.bi], si = HR.si;
+    const txt = (b.paras || b.stanzas || []).map(p => p.join(' ')).join('. ').replace(/\b([VR])\.\s/g, '');
+    ttsSpeak(txt, () => { if (HR.on && HR.si === si) { hrUI(); if (HR.opt.auto && !HR.set.wait) HR.T = setTimeout(hrNext, 900); } });
+    hrUI();
+    return;
+  }
+  hrTextTimer();
 }
 function hrTextTimer() {
   const s = hrCur(); if (!s || !HR.opt.auto || HR.set.wait) return;
@@ -2761,12 +2910,12 @@ function hrTap() {
 }
 function hrReplan() {
   if (!HR.on) return;
-  hrClear();
+  hrClearT();
   const s = hrCur(); if (!s) return;
   if (s.k === 'psalm') { if (PS.on && PS.host === 'hora') psAutoPlan(curVerse()); return; }
   if (s.k === 'recto' && HR.phase === 'rec' && HR.opt.auto) HR.T = setTimeout(hrRectoCad, Math.max(1, ORG.countSyl(s.lines[HR.li]) - 2) * 60 / S.tempo * 1000);
   else if (s.k === 'hymn' && HR.opt.auto) hrHymnStanza();
-  else if (s.k === 'text' || s.k === 'marian') hrTextTimer();
+  else if ((s.k === 'text' || s.k === 'marian') && !HR.speaking) { if (HR.set.read && TTS.ok) { if (HR.opt.auto && !HR.set.wait) HR.T = setTimeout(hrNext, 900); } else hrTextTimer(); }
 }
 function hrEnd(done) {
   hrClear();
@@ -2783,7 +2932,7 @@ function hrUI(done) {
   const s = HR.on && hrCur();
   $('hrGo').textContent = !HR.on ? (done ? 'Volver a empezar' : HR.si > 0 ? 'Seguir desde acá' : 'Empezar la Hora')
     : s.k === 'psalm' ? 'Siguiente medio verso' : s.k === 'recto' ? 'Siguiente' : s.k === 'hymn' ? 'Siguiente estrofa' : 'Seguir';
-  $('hrMsg').textContent = done ? 'Terminó la Hora.' : !HR.on ? '' : s.k === 'text' ? (HR.opt.auto && !HR.set.wait ? 'El órgano calla durante la lectura; sigue solo en unos segundos.' : 'El órgano calla durante la lectura. Tocá Seguir cuando termines.') : s.k === 'psalm' ? `Tono ${TONE_LABEL[PS.it ? PS.it.tone : '8'] || ''}${PS.it ? ', terminación ' + PS.it.term : ''}` : '';
+  $('hrMsg').textContent = done ? 'Terminó la Hora.' : !HR.on ? '' : s.k === 'text' || s.k === 'marian' ? (HR.speaking ? 'Leyendo en voz alta…' : HR.opt.auto && !HR.set.wait ? 'El órgano calla durante la lectura; sigue solo en unos segundos.' : 'El órgano calla durante la lectura. Tocá Seguir cuando termines.') : s.k === 'psalm' ? `Tono ${TONE_LABEL[PS.it ? PS.it.tone : '8'] || ''}${PS.it ? ', terminación ' + PS.it.term : ''}` : '';
 }
 function hrRender() { hrMark(); hrUI(); }
 function hrMark() {
@@ -2837,7 +2986,7 @@ function setup() {
   const startView = location.hash.slice(1);
   $('tempo').value = S.tempo; $('tempoOut').textContent = S.tempo + '/min';
   for (const k of ['phrase', 'intro', 'loop', 'showch']) $(k).checked = S[k];
-  for (const k of ['swell', 'accVol', 'melVol', 'rev']) $(k).value = S[k];
+  for (const k of ['swell', 'accVol', 'melVol', 'rev', 'choirVol']) $(k).value = S[k];
   document.body.classList.toggle('showch', S.showch);
   knobs(); segs(); accHelp();
   document.querySelectorAll('.knobs').forEach(box => box.onclick = e => {
@@ -2854,6 +3003,7 @@ function setup() {
     if (k === 'phrase' && !S.phrase) player.resume();
   };
   for (const k of ['swell', 'accVol', 'melVol', 'rev']) $(k).oninput = () => { S[k] = +$(k).value; save(); organ.levels(); };
+  $('choirVol').oninput = () => { S.choirVol = +$('choirVol').value; save(); if (organ.ctx) choir.level(); };
   const tr = d => { S.tr = Math.max(-12, Math.min(12, S.tr + d)); save(); replan(); };
   $('tup').onclick = $('tup2').onclick = () => tr(1);
   $('tdown').onclick = $('tdown2').onclick = () => tr(-1);

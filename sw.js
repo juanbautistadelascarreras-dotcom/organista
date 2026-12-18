@@ -1,5 +1,5 @@
 // Organista de bolsillo: funciona sin conexión.
-const V='organista-708dab733f', LIB='organista-lib-e719ae20da';
+const V='organista-9b79efc926', LIB='organista-lib-e719ae20da';
 const CORE=["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "data/index.json", "data/core.json", "data/propers.json", "data/psalms.json", "data/lh.json", "data/gloss.json"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==LIB&&k!=='organista-horas').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
