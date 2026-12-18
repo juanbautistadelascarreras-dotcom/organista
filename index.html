@@ -55,6 +55,7 @@ nav a[aria-current=page]{color:var(--red);border-bottom-color:var(--red)}
     </div>
     <nav aria-label="Secciones">
       <a href="#pieza" data-v="pieza">Partitura</a>
+      <a href="#horas" data-v="horas">Horas</a>
       <a href="#misal" data-v="misal">Misal</a>
       <a href="#salmodia" data-v="salmodia">Salmodia</a>
       <a href="#biblioteca" data-v="biblioteca">Biblioteca</a>
@@ -64,6 +65,7 @@ nav a[aria-current=page]{color:var(--red);border-bottom-color:var(--red)}
 </header>
 
 <style>
+[hidden]{display:none!important}
 .view{display:none}.view.on{display:block}
 .ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;padding:24px 0 8px}
 .eyebrow{color:var(--red);font-size:17px;margin:0 0 4px}
@@ -174,6 +176,66 @@ textarea{font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .order select{min-height:38px;padding:4px 6px;font-size:14px}
 .verse .ant{font:italic 18px/1.35 Alegreya,serif;color:var(--red);margin:0}
 </style>
+<style>
+.hr-head{padding:20px 0 6px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between}
+.hr-head h2{font-size:clamp(28px,4vw,40px);margin:2px 0}
+.hr-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hr-pick input,.hr-pick select{min-height:44px;font-size:16px;width:auto}
+@media(max-width:600px){.hr-pick{width:100%;flex-wrap:nowrap}.hr-pick select{flex:1}.hr-head{padding-top:12px}.hr-opts .tg{font-size:15px}}
+.hr-ctl{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hr-ctl .big{width:auto;flex:1 1 220px;min-height:54px;font-size:19px}
+.hr-ctl .tg{margin:0}
+.hr-opts{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 0}
+.hdoc{max-width:780px;margin:0 auto;padding:10px 0 60px}
+.hdoc h3{font:600 clamp(24px,3vw,30px)/1.1 Cinzel,Alegreya,serif;color:var(--red);margin:18px 0 2px;text-align:center}
+.hdoc .sub{text-align:center;font:italic 17px Alegreya,serif;color:var(--mute);margin:0 0 10px}
+.hdoc .sec{font:600 15px 'Alegreya SC',Alegreya,serif;color:var(--red);letter-spacing:.04em;margin:22px 0 4px;text-align:center}
+.hb{padding:10px 14px;border-radius:12px;margin:6px 0;border:1px solid transparent;cursor:pointer}
+.hb.hnow{border-color:var(--line);background:var(--soft)}
+.hb h4{font:600 16px/1.3 'Alegreya SC',Alegreya,serif;color:var(--red);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.hb h4 small{font:italic 15px Alegreya,serif;color:var(--mute)}
+.hb h4 select{font-size:14px;min-height:34px;padding:2px 6px;margin-left:auto;width:auto;max-width:100%}
+.hb p{margin:0 0 8px;font:19px/1.45 Alegreya,Georgia,serif;color:var(--ink);border-radius:6px;padding:1px 4px}
+.hb p.cur{background:color-mix(in srgb,var(--gold) 24%,transparent)}
+.hb p .h.on{box-shadow:inset 0 -3px var(--red)}
+.hb .r,.hb .mk{color:var(--red);font-weight:700}
+.hb .r{margin-right:6px}
+.hb p.ant{font-style:italic}
+.hb.text p{font-size:18px}
+.hdoc .rub{font:italic 15px/1.4 Alegreya,serif;color:var(--mute);margin:4px 14px}
+.hr-empty{color:var(--mute);text-align:center;padding:40px 10px;font:italic 19px Alegreya,serif}
+</style>
+<section class="view" id="v-horas">
+  <div class="hr-head">
+    <div><p class="eyebrow sc" id="hrSeason">Liturgia de las Horas · Argentina</p><h2 id="hrTitle">Rezar la Hora</h2><p class="hint" id="hrCeleb" style="margin:0"></p></div>
+    <div class="hr-pick">
+      <input type="date" id="hrDate" aria-label="Fecha">
+      <select id="hrHour" aria-label="Hora"></select>
+      <button class="ghost" id="hrNowBtn">Ahora</button>
+    </div>
+  </div>
+  <div class="seg2" id="hrOptSeg" hidden style="max-width:420px"><button data-v="arg">En la Argentina</button><button data-v="other">En otros lugares</button></div>
+  <div class="hr-ctl">
+    <button class="big" id="hrGo">Empezar la Hora</button>
+    <button class="ghost" id="hrBack" aria-label="Paso anterior">← Atrás</button>
+    <button class="ghost" id="hrStop">Terminar</button>
+    <label class="tg"><input type="checkbox" id="hrAuto"> Automático</label>
+  </div>
+  <div class="hr-opts">
+    <label class="tg"><input type="checkbox" id="hrWait"> Esperarme en lecturas, preces y oraciones</label>
+    <label class="tg"><input type="checkbox" id="hrHymn"> Órgano suave durante el himno</label>
+    <label class="tg"><input type="checkbox" id="hrFollow"> Seguir el texto</label>
+  </div>
+  <p class="hint" id="hrMsg"></p>
+  <details id="hrPasteBox" style="margin:4px 0 10px">
+    <summary class="hint" style="cursor:pointer">Pegar la Hora a mano</summary>
+    <textarea id="hrPaste" rows="6" placeholder="Copiá la Hora entera desde liturgiadelashoras.github.io (o tu breviario digital) y pegala acá."></textarea>
+    <div class="row" style="margin-top:8px"><button class="ghost" id="hrPasteGo">Usar este texto</button><button class="ghost" id="hrWeek" hidden>Guardar 7 días sin conexión</button></div>
+  </details>
+  <article class="hdoc" id="hdoc"><p class="hr-empty">Trayendo la Hora…</p></article>
+  <p class="hint" style="text-align:center">Textos de la Liturgia de las Horas para la Argentina, leídos en vivo de <a href="https://liturgiadelashoras.github.io/" target="_blank" rel="noopener">liturgiadelashoras.github.io</a>.</p>
+</section>
+
 <section class="view" id="v-salmodia">
   <div class="ps-grid">
     <div class="panel">
@@ -862,7 +924,117 @@ const ORG = (() => {
     return { flex, a, b };
   }
 
+  /* ---------- Liturgia de las Horas en castellano (texto o páginas de liturgiadelashoras) ---------- */
+  const ENT = { aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú', Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú', ntilde: 'ñ', Ntilde: 'Ñ', uuml: 'ü', Uuml: 'Ü', iexcl: '¡', iquest: '¿', laquo: '«', raquo: '»', nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", ordm: 'º', ordf: 'ª', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’', hellip: '…', mdash: '—', ndash: '–', middot: '·', dagger: '†', deg: '°', agrave: 'à', egrave: 'è', ccedil: 'ç', aelig: 'æ', oelig: 'œ' };
+  function decEnt(s) {
+    return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, k) => k[0] === '#' ? String.fromCodePoint(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : +k.slice(1)) : ENT[k] != null ? ENT[k] : m);
+  }
+  function lhHtmlToText(html) {
+    let s = String(html);
+    const c = s.search(/id=["']?cuerpo/i);
+    if (c >= 0) s = s.slice(s.indexOf('>', c) + 1);
+    s = s.replace(/<(script|style|title)[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|tr|h\d|li)>/gi, '\n')
+      .replace(/<[^>]+>/g, '');
+    return decEnt(s).split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(l => !/^(Of La Tr|tamaño:?\s*A)/.test(l)).join('\n');
+  }
+  const RX = {
+    hour: /^(hora tercia|hora sexta|hora nona|laudes|v[íi]speras|primeras v[íi]speras|segundas v[íi]speras|completas|oficio de lectura|oficio de lecturas|tercia|sexta|nona|hora intermedia)\b/i,
+    hymn: /^himno\b\s*:?\s*/i,
+    marian: /^ant[íi]fona final/i,
+    psalm: /^(salmo\s+\d|c[áa]ntico\b(?!\s+evang)|benedictus|magn[íi]ficat|nunc dimittis)/i,
+    ant: /^ant(\.|[íi]fona)?\s*(\d)?\s*[.:]?\s*/i,
+    vr: /^(V|R)\s*[./]\s*/,
+    sec: /^(invocaci[óo]n inicial|invitatorio|salmodia|lectura breve|responsorio breve|responsorio|c[áa]ntico evang[ée]lico|preces|oraci[óo]n|oremos|conclusi[óo]n|bendici[óo]n|examen de conciencia|primera lectura|segunda lectura|lectura|te deum|padre nuestro|versículo)\b/i,
+    gloria: /^gloria al padre/i, comoera: /^como era en el principio/i,
+  };
+  function stanzasToVerses(stanzas) {
+    const out = [];
+    for (const st of stanzas) {
+      const L = st.filter(Boolean);
+      if (!L.length) continue;
+      if (L.length === 1) { out.push(splitVerse(L[0])); continue; }
+      let i = 0;
+      if (L.length % 2) { out.push({ flex: L[0], a: L[1], b: L[2] }); i = 3; }
+      for (; i + 1 < L.length; i += 2) out.push({ flex: null, a: L[i], b: L[i + 1] });
+    }
+    return out;
+  }
+  function parseLH(text) {
+    const lines = String(text).split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim());
+    const blocks = [];
+    let sec = '', cur = null, pend = '', lastPsalm = null;
+    const push = b => { blocks.push(b); cur = b; return b; };
+    const flushPend = () => { if (pend) { push({ k: 'vr', title: 'Antífona', lines: [{ p: 'Ant.', t: pend }] }); pend = ''; } };
+    for (let i = 0; i < lines.length; i++) {
+      let l = lines[i];
+      if (!l) { if (cur && cur.stanzas && cur.stanzas[cur.stanzas.length - 1].length) cur.stanzas.push([]); if (cur && cur.paras && cur.paras[cur.paras.length - 1].length) cur.paras.push([]); continue; }
+      if (RX.hour.test(l) && l.length < 60 && !/[a-z].*[.;:]$/.test(l)) {
+        const sub = lines[i + 1] && /^\(.*\)$/.test(lines[i + 1]) ? lines[++i] : '';
+        push({ k: 'head', t: l, sub }); sec = ''; continue;
+      }
+      if (/^\(.*\)$/.test(l) && l.length < 220) { blocks.push({ k: 'rubric', t: l.slice(1, -1) }); continue; }
+      if (RX.marian.test(l)) { flushPend(); push({ k: 'marian', title: 'Antífona final de la Virgen', stanzas: [[]] }); sec = 'marian'; continue; }
+      if (RX.hymn.test(l) && l.length < 120) { flushPend(); push({ k: 'hymn', title: l.replace(RX.hymn, '').replace(/\.$/, '') || 'Himno', stanzas: [[]] }); sec = 'himno'; continue; }
+      if (RX.ant.test(l) && !RX.psalm.test(l)) {
+        let a = l.replace(RX.ant, '').trim();
+        if (!a) { let j = i + 1; while (j < lines.length && !lines[j]) j++; if (j < lines.length) { a = lines[j]; i = j; } }
+        if (cur && cur.k === 'psalm' && !cur.closed) { cur.ant2 = a; cur.closed = true; lastPsalm = cur; continue; }
+        if (lastPsalm && cur === lastPsalm && !lastPsalm.ant2) { lastPsalm.ant2 = a; continue; }
+        flushPend(); pend = a; cur = null; continue;
+      }
+      if (RX.psalm.test(l) && l.length < 160) {
+        const ev = /evang/i.test(sec) || /zacar[íi]as|sime[óo]n|virgen|benedictus|magn[íi]ficat|nunc dimittis/i.test(l);
+        push({ k: 'psalm', title: l, ant: pend, stanzas: [[]], gloria: false, ev, inv: /invitatorio/i.test(sec) }); pend = ''; continue;
+      }
+      if (RX.sec.test(l) && l.length < 90 && !/[a-z]{3,}.*[,;]$/.test(l)) {
+        const m = l.match(RX.sec)[0];
+        flushPend();
+        sec = m.toLowerCase();
+        const rest = l.slice(m.length).replace(/^[\s.:,-]+/, '');
+        if (/^salmodia$/i.test(m)) { blocks.push({ k: 'sec', t: 'Salmodia' }); cur = null; continue; }
+        if (/padre nuestro/i.test(m)) { push({ k: 'text', title: 'Padre nuestro', paras: [['Padre nuestro, que estás en el cielo, santificado sea tu Nombre; venga a nosotros tu reino; hágase tu voluntad en la tierra como en el cielo. Danos hoy nuestro pan de cada día; perdona nuestras ofensas, como también nosotros perdonamos a los que nos ofenden; no nos dejes caer en la tentación, y líbranos del mal.']], fixed: true }); continue; }
+        if (/oremos/i.test(m) && cur && cur.k === 'text' && /oraci/i.test(cur.title)) continue;
+        push({ k: 'text', title: m.charAt(0).toUpperCase() + m.slice(1).toLowerCase(), cite: rest, paras: [[]] });
+        continue;
+      }
+      if (RX.vr.test(l)) {
+        const p = l[0] === 'V' ? 'V.' : 'R.';
+        const t = l.replace(RX.vr, '');
+        if (!(cur && cur.k === 'vr')) { flushPend(); push({ k: 'vr', title: /invocaci/i.test(sec) ? 'Invocación inicial' : /responsorio/i.test(sec) ? 'Responsorio' : /conclusi|bendici/i.test(sec) ? 'Conclusión' : /examen/i.test(sec) ? 'Absolución' : '', lines: [] }); }
+        const gi = t.search(/\s(Gloria al Padre)/);
+        if (gi > 0) { cur.lines.push({ p, t: t.slice(0, gi).trim() }); cur.lines.push({ p: '', t: t.slice(gi).trim() }); }
+        else cur.lines.push({ p, t });
+        continue;
+      }
+      // texto corriente
+      if (cur && cur.k === 'psalm') {
+        if (RX.gloria.test(l)) { cur.gloria = true; continue; }
+        if (RX.comoera.test(l)) continue;
+        cur.stanzas[cur.stanzas.length - 1].push(l); continue;
+      }
+      if (cur && (cur.k === 'hymn' || cur.k === 'marian')) { cur.stanzas[cur.stanzas.length - 1].push(l); continue; }
+      if (cur && cur.k === 'vr' && (RX.gloria.test(l) || RX.comoera.test(l))) { cur.lines.push({ p: '', t: l }); continue; }
+      if (!(cur && cur.k === 'text')) { flushPend(); push({ k: 'text', title: '', paras: [[]] }); }
+      if (cur.fixed) { push({ k: 'text', title: '', paras: [[]] }); }
+      cur.paras[cur.paras.length - 1].push(l);
+    }
+    flushPend();
+    const clean = blocks.filter(b => {
+      if (b.stanzas) b.stanzas = b.stanzas.filter(s => s.length);
+      if (b.paras) b.paras = b.paras.filter(p => p.length);
+      if (b.k === 'psalm') { b.verses = stanzasToVerses(b.stanzas); return b.verses.length > 0; }
+      if (b.k === 'hymn' || b.k === 'marian') return b.stanzas.length > 0;
+      if (b.k === 'text') return b.paras.length > 0 || b.cite;
+      if (b.k === 'vr') return b.lines.length > 0;
+      return true;
+    });
+    return clean;
+  }
+
   return {
+    parseLH, lhHtmlToText, stanzasToVerses,
     parseGabc, detectMode, harmonize, droneFor, voiceChord, bassFor, droneVoicing, chordName,
     TONES, TONE_MODE, buildTone, splitVerse, countSyl, MODE_INFO, PC_NAMES, SOLF, BAR_REST, pcOf, cleanText,
   };
@@ -1795,6 +1967,8 @@ function renderOrder() {
 function psReset() { if (PS.on) psEnd(); renderVerse(); }
 
 /* --- motor de la salmodia --- */
+const psOpt = k => PS.host === 'hora' ? !!HR.opt[k] : $(k).checked;
+const psRender = d => PS.host === 'hora' ? hrRender() : renderVerse(d);
 function psStart(from = 0) {
   organ.init(); organ.levels();
   if (player.playing) player.stop();
@@ -1842,18 +2016,18 @@ function psSeq(items, endHold) {
 }
 const curVerse = () => {
   if (PS.verses) return PS.verses[PS.v];
-  if (PS.glEnd > 0 && PS.v >= PS.glEnd - 2) return ORG.splitVerse(GLORIA[$('gloriaLat').checked ? 'la' : 'es'][PS.v - (PS.glEnd - 2)]);
+  if (PS.glEnd > 0 && PS.v >= PS.glEnd - 2) return ORG.splitVerse(GLORIA[psOpt('gloriaLat') ? 'la' : 'es'][PS.v - (PS.glEnd - 2)]);
   return { flex: null, a: '', b: '' };
 };
 function psStartVerse() {
   psClearAuto();
   const V = curVerse();
   PS.flexDone = !V.flex;
-  const doInto = PS.v === 0 || $('inton').checked;
+  const doInto = PS.v === 0 || psOpt('inton');
   if (doInto && PS.tone.into.length) psSeq(PS.tone.into, false);
   psHold(PS.tone.tenor);
   PS.phase = 'ten1';
-  renderVerse();
+  psRender();
   psAutoPlan(V, doInto);
 }
 function doFlex() {
@@ -1862,7 +2036,7 @@ function doFlex() {
   const spb = 60 / S.tempo;
   clearTimeout(PS.flexT);
   PS.flexT = setTimeout(() => { if (PS.on && PS.phase === 'ten1') psHold(PS.tone.tenor); }, spb * 1500);
-  renderVerse();
+  psRender();
   psAutoPlan(curVerse(), false, spb * 1.5);
 }
 function nextVerse() {
@@ -1872,22 +2046,23 @@ function nextVerse() {
 }
 function pieceEnd() {
   psClearAuto();
+  PS.lastEnd = Math.max(organ.ctx.currentTime, PS.busy);
   snd.all(Math.max(organ.ctx.currentTime, PS.busy) + 0.7);
   PS.busy = 0;
   PS.qi++;
   if (PS.qi >= PS.q.length) { psEnd(true); return; }
   PS.phase = 'between';
-  renderVerse();
+  psRender();
 }
 function psGloria() {
   if (!PS.on || PS.phase === 'between') return;
   if (PS.verses) {
     const g = PS.verses.length - 2;
-    if ($('gloria').checked && g > PS.v) { psClearAuto(); PS.v = g - 1; nextVerse(); }
+    if (psOpt('gloria') && g > PS.v) { psClearAuto(); PS.v = g - 1; nextVerse(); }
     return;
   }
   PS.glEnd = (PS.phase === 'ten1' ? PS.v : PS.v + 1) + 2;
-  renderVerse();
+  psRender();
 }
 function psAdvance() {
   if (!PS.on) {
@@ -1896,7 +2071,7 @@ function psAdvance() {
     psStart(); return;
   }
   organ.init(); psClearAuto();
-  const two = $('twoTap').checked;
+  const two = psOpt('twoTap');
   switch (PS.phase) {
     case 'between': startPiece(); return;
     case 'ten1':
@@ -1911,12 +2086,12 @@ function psAdvance() {
       PS.phase = 'term'; break;
     case 'term': nextVerse(); return;
   }
-  renderVerse();
+  psRender();
   psAutoPlan(curVerse());
 }
 function psClearAuto() { clearTimeout(PS.autoT); PS.autoT = null; }
 function psAutoPlan(V, doInto, extra = 0) {
-  if (!$('auto').checked || !PS.on || !PS.verses) return;
+  if (!psOpt('auto') || !PS.on || !PS.verses) return;
   const spb = 60 / S.tempo, wait = Math.max(0, PS.busy - organ.ctx.currentTime);
   const nMed = PS.tone.med.length, nTerm = PS.tone.term.length;
   let sec;
@@ -1935,10 +2110,11 @@ function psAutoPlan(V, doInto, extra = 0) {
 function psEnd(done) {
   psClearAuto(); clearTimeout(PS.flexT);
   PS.on = false; PS.phase = 'idle';
+  if (PS.host === 'hora') { PS.host = null; if (done) hrAfterPsalm(); return; }
   if (organ.ctx) snd.all(Math.max(organ.ctx.currentTime, PS.busy) + (done ? 0.9 : 0));
   PS.busy = 0;
   wake(false);
-  renderVerse(done);
+  psRender(done);
 }
 function psGiveTone() {
   organ.init(); organ.levels();
@@ -2298,8 +2474,353 @@ function replan() {
   plan();
   if (was) player.play(at || 0);
 }
+/* ============ Horas: la Hora del día de liturgiadelashoras (Argentina), con el órgano ============ */
+const HOURS = [['oficio', 'Oficio de lectura'], ['laudes', 'Laudes'], ['tercia', 'Tercia'], ['sexta', 'Sexta'], ['nona', 'Nona'], ['visperas', 'Vísperas'], ['completas', 'Completas']];
+const MABBR = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const HR_ROT = ['8|G', '2|D', '6|F', '8|G', '1|g', '4|E'];
+const HR = {
+  on: false, blocks: [], steps: [], si: -1, li: 0, T: null, phase: '', loaded: '', req: 0,
+  opt: { auto: true, twoTap: true, inton: false, gloria: false, gloriaLat: false },
+  set: Object.assign({ auto: true, wait: false, hymn: true, follow: true, where: 'arg', tones: {} }, store.get('hora1', {})),
+};
+const hrSave = () => store.set('hora1', HR.set);
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function hrNowSel() {
+  const now = new Date(), h = now.getHours();
+  let d = now, hr;
+  if (h < 5) { d = addD(now, -1); hr = 'completas'; }
+  else hr = h < 10 ? 'laudes' : h < 12 ? 'tercia' : h < 15 ? 'sexta' : h < 18 ? 'nona' : h < 21 ? 'visperas' : 'completas';
+  return { d, hr };
+}
+function hrSetup() {
+  $('hrHour').innerHTML = HOURS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+  const s = hrNowSel();
+  $('hrDate').value = ymd(s.d); $('hrHour').value = s.hr;
+  $('hrAuto').checked = HR.set.auto; $('hrWait').checked = HR.set.wait; $('hrHymn').checked = HR.set.hymn; $('hrFollow').checked = HR.set.follow;
+  HR.opt.auto = HR.set.auto;
+  segSet('hrOptSeg', HR.set.where);
+  $('hrDate').onchange = $('hrHour').onchange = () => hrLoad();
+  $('hrNowBtn').onclick = () => { const n = hrNowSel(); $('hrDate').value = ymd(n.d); $('hrHour').value = n.hr; hrLoad(); };
+  $('hrOptSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; HR.set.where = b.dataset.v; hrSave(); segSet('hrOptSeg', HR.set.where); hrLoad(); };
+  $('hrGo').onclick = () => hrTap();
+  $('hrBack').onclick = () => hrBack();
+  $('hrStop').onclick = () => hrEnd(false);
+  $('hrAuto').onchange = () => { HR.set.auto = HR.opt.auto = $('hrAuto').checked; hrSave(); hrReplan(); };
+  $('hrWait').onchange = () => { HR.set.wait = $('hrWait').checked; hrSave(); hrReplan(); };
+  $('hrHymn').onchange = () => { HR.set.hymn = $('hrHymn').checked; hrSave(); };
+  $('hrFollow').onchange = () => { HR.set.follow = $('hrFollow').checked; hrSave(); };
+  $('hrPasteGo').onclick = () => { const t = $('hrPaste').value.trim(); if (!t) return; hrUse(ORG.parseLH(t), { title: 'Hora pegada a mano', info: '' }, 'paste'); $('hrPasteBox').open = false; };
+  $('hrWeek').onclick = hrSaveWeek;
+  $('hdoc').onclick = e => {
+    if (e.target.closest('select,button,a')) return;
+    const b = e.target.closest('.hb'); if (!b) return;
+    const bi = +b.dataset.b, si = HR.steps.findIndex(s => s.bi >= bi);
+    if (si < 0) return;
+    if (!HR.on) hrStart(si); else if (HR.steps[HR.si] && HR.steps[HR.si].bi === bi) hrTap(); else hrJump(si);
+  };
+  $('hdoc').onchange = e => {
+    const s = e.target.closest('select[data-pn]'); if (!s) return;
+    HR.set.tones[$('hrHour').value + '|' + s.dataset.pn] = s.value; hrSave();
+    HR.steps.forEach(st => { if (st.pn === +s.dataset.pn) st.tk = s.value; });
+  };
+  navigator.serviceWorker && navigator.serviceWorker.getRegistration && navigator.serviceWorker.getRegistration().then(r => { if (r) $('hrWeek').hidden = false; }).catch(() => {});
+}
+function hrOpen() { if (!HR.loaded) hrLoad(); }
+async function hrFetch(path) {
+  const urls = [`https://liturgiadelashoras.github.io/sync/${path}`, `https://raw.githubusercontent.com/liturgiadelashoras/liturgiadelashoras.github.io/master/sync/${path}`];
+  let err;
+  for (const u of urls) {
+    try {
+      const r = await fetch(u);
+      if (r.status === 404) { const e = new Error('nf'); e.nf = true; throw e; }
+      if (!r.ok) throw new Error('http ' + r.status);
+      return new TextDecoder('windows-1252').decode(await r.arrayBuffer());
+    } catch (e) { err = e; if (e.nf) break; }
+  }
+  throw err;
+}
+const hrPath = d => `${d.getFullYear()}/${MABBR[d.getMonth()]}/${String(d.getDate()).padStart(2, '0')}/`;
+function hrArgOpt(idx) {
+  const i1 = idx.search(/href="1\/index/i), i2 = idx.search(/href="2\/index/i), a = idx.search(/argentina/i);
+  return a > i1 && i2 > 0 && a < i2 ? 2 : 1;
+}
+function hrInfo(idx) {
+  const skip = /^(liturgia de las horas|oficio de lectura|laudes|tercia|†?\s*sexta|nona|v[íi]speras|completas|haga click aqu[íi]\.?|\.|:)$/i;
+  return ORG.lhHtmlToText(idx.replace(/<a [^>]*>\s*haga click aqu[ií]\.?\s*<\/a>/gi, ' ')).split('\n').map(s => s.replace(/\s*haga click aqu[íi]\.?/gi, '').trim()).filter(s => s && !skip.test(s));
+}
+async function hrLoad() {
+  if (HR.on) hrEnd(false);
+  const [y, m, d] = $('hrDate').value.split('-').map(Number);
+  if (!y) return;
+  const date = new Date(y, m - 1, d), hour = $('hrHour').value, req = ++HR.req;
+  const hn = HOURS.find(h => h[0] === hour)[1];
+  $('hrTitle').textContent = hn; $('hrMsg').textContent = '';
+  $('hdoc').innerHTML = '<p class="hr-empty">Trayendo la Hora…</p>';
+  try {
+    const base = hrPath(date);
+    const idx = await hrFetch(base + 'index.htm');
+    let pre = base;
+    const multi = /href="1\/index/i.test(idx);
+    $('hrOptSeg').hidden = !multi;
+    if (multi) { const arg = hrArgOpt(idx); pre += (HR.set.where === 'arg' ? arg : 3 - arg) + '/'; }
+    const html = await hrFetch(pre + hour + '.htm');
+    if (req !== HR.req) return;
+    const info = hrInfo(idx);
+    hrUse(ORG.parseLH(ORG.lhHtmlToText(html)), { title: hn, info: info.join(' · ') }, 'web');
+  } catch (e) {
+    if (req !== HR.req) return;
+    $('hdoc').innerHTML = '<p class="hr-empty">' + (e && e.nf
+      ? 'Esa fecha todavía no está publicada en liturgiadelashoras. Suelen subir el mes entero en sus primeros días.'
+      : 'No pude conectarme con liturgiadelashoras.github.io. Dentro de Claude esa conexión está bloqueada: abrí la versión web del organista, o copiá la Hora del sitio y pegala abajo, en «Pegar la Hora a mano».') + '</p>';
+    $('hrPasteBox').open = !(e && e.nf);
+    HR.loaded = '';
+  }
+}
+function hrToneFor(b, pn) {
+  const saved = HR.set.tones[$('hrHour').value + '|' + pn];
+  let tk = saved || (b.ev ? '8|G' : b.inv ? '6|F' : HR_ROT[pn % HR_ROT.length]);
+  const [t, term] = tk.split('|');
+  if (!ORG.TONES[t]) tk = '8|G'; else if (!ORG.TONES[t].terms[term]) tk = t + '|' + Object.keys(ORG.TONES[t].terms)[0];
+  return tk;
+}
+function hrUse(blocks, meta, src) {
+  if (HR.on) hrEnd(false);
+  HR.blocks = blocks; HR.loaded = src;
+  const steps = [];
+  let pn = 0, home = null;
+  blocks.forEach((b, bi) => {
+    if (b.k === 'psalm') {
+      const tk = hrToneFor(b, pn);
+      home = home || tk;
+      b.pn = pn; b.tk = tk;
+      b.all = b.verses.concat(b.gloria ? GLORIA.es.map(l => ORG.splitVerse(l)) : []);
+      if (b.ant) steps.push({ k: 'recto', bi, part: 'ant', lines: [b.ant], tk, pn });
+      steps.push({ k: 'psalm', bi, tk, pn, ev: b.ev });
+      const a2 = b.ant2 || (b.inv ? b.ant : '');
+      if (a2) { b.a2 = a2; steps.push({ k: 'recto', bi, part: 'ant2', lines: [a2], tk, pn }); }
+      pn++;
+    } else if (b.k === 'vr') steps.push({ k: 'recto', bi, lines: b.lines.map(x => x.t) });
+    else if (b.k === 'hymn') steps.push({ k: 'hymn', bi });
+    else if (b.k === 'marian') steps.push({ k: 'marian', bi });
+    else if (b.k === 'text' && b.paras.length) steps.push({ k: 'text', bi });
+  });
+  home = home || '8|G';
+  steps.forEach(s => { if (!s.tk) s.tk = home; });
+  HR.steps = steps; HR.si = -1;
+  $('hrTitle').textContent = meta.title || 'Rezar la Hora';
+  $('hrCeleb').textContent = meta.info || '';
+  $('hrSeason').textContent = src === 'paste' ? 'Texto pegado a mano' : 'Liturgia de las Horas · Argentina';
+  hrRenderDoc();
+  hrUI();
+}
+function hrRenderDoc() {
+  const opts = TONE_OPTS();
+  const vHTML = (V, j) => `<p data-v="${j}">${V.flex ? `<span class="h" data-h="f">${esc(V.flex)}</span> <span class="mk">†</span><br>` : ''}<span class="h" data-h="a">${esc(V.a)}</span>${V.b ? ` <span class="mk">*</span><br><span class="h" data-h="b">${esc(V.b)}</span>` : ''}</p>`;
+  $('hdoc').innerHTML = HR.blocks.map((b, bi) => {
+    const at = `class="hb ${b.k}" id="hb${bi}" data-b="${bi}"`;
+    switch (b.k) {
+      case 'head': return `<h3>${esc(b.t)}</h3>${b.sub ? `<p class="sub">${esc(b.sub.replace(/^\(|\)$/g, ''))}</p>` : ''}`;
+      case 'sec': return `<p class="sec">${esc(b.t)}</p>`;
+      case 'rubric': return `<p class="rub">${esc(b.t)}</p>`;
+      case 'psalm': return `<div ${at}><h4>${esc(b.title)}<select data-pn="${b.pn}" aria-label="Tono del salmo">${opts.map(([v, l]) => `<option value="${esc(v)}"${v === b.tk ? ' selected' : ''}>Tono ${esc(l)}</option>`).join('')}</select></h4>${b.ant ? `<p class="ant" id="hb${bi}-ant"><span class="r">Ant.</span>${esc(b.ant)}</p>` : ''}${b.all.map(vHTML).join('')}${b.a2 ? `<p class="ant" id="hb${bi}-ant2"><span class="r">Ant.</span>${esc(b.a2)}</p>` : ''}</div>`;
+      case 'vr': return `<div ${at}>${b.title ? `<h4>${esc(b.title)}</h4>` : ''}${b.lines.map((x, j) => `<p data-l="${j}">${x.p ? `<span class="r">${esc(x.p)}</span>` : ''}${esc(x.t)}</p>`).join('')}</div>`;
+      case 'hymn': case 'marian': return `<div ${at}><h4>${b.k === 'hymn' ? 'Himno' : esc(b.title)}${b.k === 'hymn' ? ` <small>${esc(b.title.charAt(0) + b.title.slice(1).toLowerCase())}</small>` : ''}</h4>${b.stanzas.map((st, j) => `<p data-l="${j}">${st.map(esc).join('<br>')}</p>`).join('')}${b.k === 'marian' ? hrMarianBtn(b) : ''}</div>`;
+      case 'text': return `<div ${at}>${b.title || b.cite ? `<h4>${esc(b.title)}${b.cite ? ` <small>${esc(b.cite)}</small>` : ''}</h4>` : ''}${b.paras.map(p => `<p>${p.map(esc).join('<br>')}</p>`).join('')}</div>`;
+    }
+    return '';
+  }).join('') || '<p class="hr-empty">No encontré la estructura de la Hora en ese texto.</p>';
+}
+const MARIAN = [[/dios te salve,? reina y madre/i, 'Salve Regina'], [/salve,? reina de los cielos/i, 'Ave Regina caelorum'], [/madre del redentor/i, 'Alma Redemptoris'], [/reina del cielo/i, 'Regina caeli'], [/bajo tu amparo/i, 'Sub tuum praesidium']];
+function hrMarianBtn(b) {
+  const first = (b.stanzas[0] || [''])[0], m = MARIAN.find(([r]) => r.test(first));
+  return m ? `<button class="ghost" data-greg="${esc(m[1])}" style="margin-top:4px">Cantarla en gregoriano: ${esc(m[1])}</button>` : '';
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-greg]'); if (!b) return;
+  const inc = norm(b.dataset.greg);
+  try {
+    const idx = await getIndex();
+    const best = idx.m.filter(m => norm(m[1]).startsWith(inc)).sort((x, y) => y[7] - x[7])[0];
+    if (best) { if (HR.on) hrEnd(false); loadById(best[0], { title: best[1] }); }
+  } catch (err) {}
+});
+
+/* --- motor --- */
+const hrCur = () => HR.steps[HR.si];
+function hrClear() { clearTimeout(HR.T); HR.T = null; psClearAuto(); }
+function hrTone(tk, solemn) {
+  const [tone, term] = tk.split('|');
+  PS.tone = ORG.buildTone(tone, term, !!solemn);
+  PS.doMidi = doMidiFor(PS.tone.allNotes);
+  const [lo, hi] = rangeOf(PS.tone.allNotes);
+  PS.vc = voicer(PS.doMidi + Math.round((lo + hi) / 2));
+}
+function hrStart(si = 0) {
+  organ.init(); organ.levels();
+  if (player.playing) player.stop();
+  if (PS.on) psEnd();
+  HR.on = true; HR.si = si; PS.busy = 0;
+  wake(true);
+  hrRun();
+}
+function hrRun() {
+  hrClear();
+  const s = hrCur();
+  if (!s) { hrEnd(true); return; }
+  HR.li = 0; HR.phase = '';
+  hrUI();
+  const now = organ.ctx.currentTime;
+  if (s.k === 'recto') { hrTone(s.tk, false); hrRectoLine(); return; }
+  if (s.k === 'psalm') {
+    const b = HR.blocks[s.bi], [tone, term] = s.tk.split('|');
+    PS.host = 'hora';
+    PS.q = [{ label: b.title, tone, term, solemn: !!s.ev, verses: b.all, slot: 'hr' }];
+    PS.qi = 0; PS.on = true;
+    startPiece();
+    return;
+  }
+  if (s.k === 'hymn') {
+    hrTone(s.tk, false);
+    if (HR.set.hymn && S.acc !== 'none') { const pl = PS.vc.place(psDrone(), PS.doMidi); snd.chord(pl.v, pl.b, Math.max(now + 0.05, PS.busy)); }
+    else snd.all(now + 0.3);
+    hrHymnStanza(); return;
+  }
+  snd.all(Math.max(now, PS.busy) + 0.4); PS.busy = 0;
+  hrMark(); hrTextTimer();
+}
+function hrTextTimer() {
+  const s = hrCur(); if (!s || !HR.opt.auto || HR.set.wait) return;
+  const b = HR.blocks[s.bi];
+  const words = (b.paras || b.stanzas || []).flat().join(' ').split(/\s+/).length;
+  HR.T = setTimeout(hrNext, Math.max(5, words / 2.2) * 1000);
+}
+function hrRectoLine() {
+  const s = hrCur(), line = s.lines[HR.li];
+  hrMark();
+  psHold(PS.tone.tenor);
+  HR.phase = 'rec';
+  if (HR.opt.auto) {
+    const wait = Math.max(0, PS.busy - organ.ctx.currentTime);
+    HR.T = setTimeout(hrRectoCad, (wait + Math.max(1, ORG.countSyl(line) - 2) * 60 / S.tempo) * 1000);
+  }
+}
+function hrRectoCad() {
+  hrClear();
+  const s = hrCur();
+  psSeq(PS.tone.term.slice(-2), false);
+  PS.busy += psBreath(0.7);
+  HR.li++;
+  if (HR.li < s.lines.length) { hrRectoLine(); return; }
+  HR.phase = 'out';
+  const nx = HR.steps[HR.si + 1];
+  const keep = nx && nx.k === 'psalm' && nx.bi === s.bi;
+  if (!keep) snd.all(PS.busy);
+  const ms = Math.max(0, PS.busy - organ.ctx.currentTime) * 1000;
+  HR.T = setTimeout(hrNext, ms + (keep ? 0 : 250));
+}
+function hrHymnStanza() {
+  const s = hrCur(), b = HR.blocks[s.bi];
+  hrMark();
+  HR.phase = 'hymn';
+  if (HR.opt.auto) {
+    const syl = ORG.countSyl(b.stanzas[HR.li].join(' '));
+    HR.T = setTimeout(hrHymnNext, Math.max(4, syl * 0.95 * 60 / S.tempo) * 1000);
+  }
+}
+function hrHymnNext() {
+  hrClear();
+  const b = HR.blocks[hrCur().bi];
+  HR.li++;
+  if (HR.li < b.stanzas.length) { hrHymnStanza(); return; }
+  snd.all(organ.ctx.currentTime + 0.6); PS.busy = organ.ctx.currentTime + 0.9;
+  hrNext();
+}
+function hrAfterPsalm() {
+  const ms = Math.max(0, (PS.lastEnd || 0) - organ.ctx.currentTime) * 1000;
+  PS.busy = (PS.lastEnd || 0) + 0.85;
+  HR.T = setTimeout(() => { if (HR.on) hrNext(); }, ms + 350);
+}
+function hrStopPsalm() { if (PS.on && PS.host === 'hora') { PS.host = null; PS.on = false; PS.phase = 'idle'; psClearAuto(); clearTimeout(PS.flexT); } }
+function hrNext() { hrClear(); hrStopPsalm(); HR.si++; hrRun(); }
+function hrJump(si) { hrClear(); hrStopPsalm(); snd.all(); PS.busy = 0; HR.si = si; hrRun(); }
+function hrBack() {
+  if (!HR.on) return;
+  const s = hrCur();
+  let si = HR.si;
+  if (s && (HR.li > 0 || (s.k === 'psalm' && PS.v > 0))) { hrJump(si); return; }
+  hrJump(Math.max(0, si - 1));
+}
+function hrTap() {
+  if (!HR.on) { if (!HR.steps.length) { hrLoad(); return; } hrStart(HR.si >= 0 && HR.si < HR.steps.length ? HR.si : 0); return; }
+  organ.init();
+  const s = hrCur(); if (!s) return;
+  if (s.k === 'psalm') { if (PS.on && PS.host === 'hora') psAdvance(); return; }
+  if (s.k === 'recto') { if (HR.phase === 'rec') hrRectoCad(); return; }
+  if (s.k === 'hymn') { hrHymnNext(); return; }
+  hrNext();
+}
+function hrReplan() {
+  if (!HR.on) return;
+  hrClear();
+  const s = hrCur(); if (!s) return;
+  if (s.k === 'psalm') { if (PS.on && PS.host === 'hora') psAutoPlan(curVerse()); return; }
+  if (s.k === 'recto' && HR.phase === 'rec' && HR.opt.auto) HR.T = setTimeout(hrRectoCad, Math.max(1, ORG.countSyl(s.lines[HR.li]) - 2) * 60 / S.tempo * 1000);
+  else if (s.k === 'hymn' && HR.opt.auto) hrHymnStanza();
+  else if (s.k === 'text' || s.k === 'marian') hrTextTimer();
+}
+function hrEnd(done) {
+  hrClear();
+  const was = HR.on;
+  hrStopPsalm();
+  HR.on = false; HR.phase = '';
+  if (organ.ctx) snd.all(Math.max(organ.ctx.currentTime, PS.busy) + (done ? 0.8 : 0));
+  PS.busy = 0;
+  if (was) wake(false);
+  if (done) HR.si = -1;
+  hrMark(); hrUI(done);
+}
+function hrUI(done) {
+  const s = HR.on && hrCur();
+  $('hrGo').textContent = !HR.on ? (done ? 'Volver a empezar' : HR.si > 0 ? 'Seguir desde acá' : 'Empezar la Hora')
+    : s.k === 'psalm' ? 'Siguiente medio verso' : s.k === 'recto' ? 'Siguiente' : s.k === 'hymn' ? 'Siguiente estrofa' : 'Seguir';
+  $('hrMsg').textContent = done ? 'Terminó la Hora.' : !HR.on ? '' : s.k === 'text' ? (HR.opt.auto && !HR.set.wait ? 'El órgano calla durante la lectura; sigue solo en unos segundos.' : 'El órgano calla durante la lectura. Tocá Seguir cuando termines.') : s.k === 'psalm' ? `Tono ${TONE_LABEL[PS.it ? PS.it.tone : '8'] || ''}${PS.it ? ', terminación ' + PS.it.term : ''}` : '';
+}
+function hrRender() { hrMark(); hrUI(); }
+function hrMark() {
+  document.querySelectorAll('#hdoc .hnow,#hdoc .cur,#hdoc .h.on').forEach(e => e.classList.remove('hnow', 'cur', 'on'));
+  const s = HR.on && hrCur(); if (!s) return;
+  const box = $('hb' + s.bi); if (!box) return;
+  box.classList.add('hnow');
+  let el = null;
+  if (s.k === 'recto') el = s.part ? $(`hb${s.bi}-${s.part}`) : box.querySelector(`p[data-l="${HR.li}"]`);
+  else if (s.k === 'hymn') el = box.querySelector(`p[data-l="${HR.li}"]`);
+  else if (s.k === 'psalm' && PS.on) {
+    el = box.querySelector(`p[data-v="${PS.v}"]`);
+    if (el) {
+      const h = PS.phase === 'ten1' ? (PS.flexDone ? 'a' : 'f') : PS.phase === 'med' ? 'a' : PS.phase === 'ten2' || PS.phase === 'term' ? 'b' : '';
+      const sp = h && el.querySelector(`.h[data-h="${h}"]`); if (sp) sp.classList.add('on');
+    }
+  }
+  if (el) el.classList.add('cur');
+  if (HR.set.follow) (el || box).scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+async function hrSaveWeek() {
+  const btn = $('hrWeek'); btn.disabled = true;
+  let n = 0, fail = 0;
+  for (let k = 0; k < 7; k++) {
+    const base = hrPath(addD(new Date(), k));
+    try {
+      const idx = await hrFetch(base + 'index.htm');
+      const pres = /href="1\/index/i.test(idx) ? [base + '1/', base + '2/'] : [base];
+      for (const p of pres) for (const [h] of HOURS) { try { await hrFetch(p + h + '.htm'); } catch (e) { fail++; } btn.textContent = `Guardando… ${++n}`; }
+    } catch (e) { fail++; }
+  }
+  btn.disabled = false;
+  btn.textContent = fail ? 'Guardados en parte (faltan días sin publicar)' : 'Listo: 7 días guardados';
+}
+
 function go(v) {
-  if (!['pieza', 'misal', 'salmodia', 'biblioteca', 'escribir'].includes(v)) v = 'pieza';
+  if (!['pieza', 'horas', 'misal', 'salmodia', 'biblioteca', 'escribir'].includes(v)) v = 'pieza';
   view = v;
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
   document.querySelectorAll('nav a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -2308,10 +2829,12 @@ function go(v) {
   if (v === 'biblioteca') libOpen();
   if (v === 'misal' && !DATA.propers) misalSetup();
   if (v === 'salmodia') psOpen();
+  if (v === 'horas') hrOpen();
 }
 addEventListener('hashchange', () => go(location.hash.slice(1)));
 
 function setup() {
+  const startView = location.hash.slice(1);
   $('tempo').value = S.tempo; $('tempoOut').textContent = S.tempo + '/min';
   for (const k of ['phrase', 'intro', 'loop', 'showch']) $(k).checked = S[k];
   for (const k of ['swell', 'accVol', 'melVol', 'rev']) $(k).value = S[k];
@@ -2386,21 +2909,22 @@ function setup() {
     if (e.code === 'Space') {
       e.preventDefault();
       if (view === 'salmodia') psAdvance();
+      else if (view === 'horas') hrTap();
       else if (player.waiting) player.resume();
       else if (player.playing) player.pause(); else player.play();
     } else if (e.key === 'ArrowLeft' && view === 'pieza') player.jump(-1);
     else if (e.key === 'ArrowRight' && view === 'pieza') player.jump(1);
   });
-  libSetup(); edSetup(); psSetup();
+  libSetup(); edSetup(); psSetup(); hrSetup();
   const last = store.get('piece', null);
   if (last && last.gabc) loadPiece(last.gabc, last);
   else if (last && last.id) loadById(last.id, { title: last.title });
   else { const f = FEATURED[0]; loadPiece(f.gabc, { id: f.id, title: f.t, mode: f.m, sub: f.s }); }
   renderVerse();
-  go(location.hash.slice(1) || 'pieza');
+  go(startView || 'pieza');
 }
 setup();
-if (/debug/.test(location.search)) window.__org = { organ, snd, S, player, STOPS, loadById };
+if (/debug/.test(location.search)) window.__org = { organ, snd, S, player, STOPS, loadById, HR, PS };
 
 /* ============ sin conexión e instalación (solo en la versión web) ============ */
 (function offline() {
